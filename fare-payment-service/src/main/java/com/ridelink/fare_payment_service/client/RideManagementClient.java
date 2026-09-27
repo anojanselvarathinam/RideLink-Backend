@@ -22,10 +22,10 @@ import java.util.Optional;
  * asynchronous queue would only add latency and infrastructure for a single
  * read of an existing resource.
  *
- * Expected contract (documented for the ride-management team):
+ * Expected contract (verified against FareRideCompatibilityController):
  * <pre>
  * GET {base-url}/rides/{rideId}
- * 200 -&gt; { "id": "...", "rideId": "...", "status": "COMPLETED", "distanceKm": 7.7 }
+ * 200 -&gt; { "rideId": "...", "status": "COMPLETED", "distanceKm": 7.7 }
  * 404 -&gt; ride does not exist
  * </pre>
  *

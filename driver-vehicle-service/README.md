@@ -1,4 +1,4 @@
-﻿# Driver & Vehicle Service
+# Driver & Vehicle Service
 
 Part of the RideLink microservices system. Owned by: Sujany George Stanislas.
 
@@ -28,7 +28,7 @@ Database config in src/main/resources/application.properties. URI: mongodb://loc
 
 ## Running the Service
 .\mvnw.cmd spring-boot:run
-Service runs on port 8083 (account=8081, ride-management=8082, fare-payment=8080).
+Service runs on port 8083.
 
 ## API Documentation
 Swagger UI: http://localhost:8083/swagger-ui.html
@@ -50,8 +50,4 @@ Swagger UI: http://localhost:8083/swagger-ui.html
 ## Sample Data
 userId: 1, vehicleNumber: WP-CAB-1234, vehicleType: CAR, serviceArea: Jaffna
 
----
-Last verified 2026-09-27: implementation restored from commit 6d68a2c (it had
-been accidentally reverted), port aligned to 8083 (8082 = ride-management),
-springdoc 2.8.5 -> 3.1.1 for Spring Framework 7, and the Mongo property
-renamed to spring.mongodb.uri for Spring Boot 4 - `mvn test` green.
+Last verified: All 6 tests passing with MongoDB on port 8083 (post-restore).

@@ -28,7 +28,7 @@ ridelink_ride_db
 MongoDB connection property:
 
 ```properties
-spring.data.mongodb.uri=${RIDE_MANAGEMENT_MONGODB_URI:mongodb://localhost:27017/ridelink_ride_db}
+spring.mongodb.uri=${RIDE_MANAGEMENT_MONGODB_URI:mongodb://localhost:27017/ridelink_ride_db}
 ```
 
 Set `RIDE_MANAGEMENT_MONGODB_URI` to override the local MongoDB URI.

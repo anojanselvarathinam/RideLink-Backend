@@ -42,11 +42,14 @@ function Write-Head($text) { Write-Host "`n$text" -ForegroundColor Cyan }
 function Invoke-Api {
 	param([string]$Method, [string]$Url, [string]$Body, [string]$Token)
 	$h = @{}
-	if ($Body)     { $h["Content-Type"] = "application/json" }
-	if ($Token)    { $h["Authorization"] = "Bearer $Token" }
+	if ($Body)  { $h["Content-Type"] = "application/json" }
+	if ($Token) { $h["Authorization"] = "Bearer $Token" }
+	$ireq = @{ Uri = $Url; Method = $Method; Headers = $h; UseBasicParsing = $true; TimeoutSec = 30 }
+	# Never pass -Body on a body-less request: GET + -Body "" throws
+	# "Cannot send a content-body with this verb-type" before hitting the server.
+	if ($Body) { $ireq.Body = $Body }
 	try {
-		$r = Invoke-WebRequest -Uri $Url -Method $Method -Headers $h -Body $Body `
-			-UseBasicParsing -TimeoutSec 30 -ErrorAction Stop
+		$r = Invoke-WebRequest @ireq
 		return @{ status = [int]$r.StatusCode; body = [string]$r.Content }
 	} catch {
 		$resp = $_.Exception.Response
@@ -75,8 +78,7 @@ function Add-Step {
 		  [string]$ReqBody, [hashtable]$Res, [string]$Expected, [bool]$Pass, [string]$Note = "")
 	$script:StepNo++
 	$id = "{0:00}" -f $Script:StepNo
-	$neg = if ($Title -like "NEGATIVE*") { "-negative" } else { "" }
-	$file = "$id$neg-" + (($Title.ToLower() -replace '[^a-z0-9]+', '-').Trim('-')) + ".md"
+	$file = "$id-" + (($Title.ToLower() -replace '[^a-z0-9]+', '-').Trim('-')) + ".md"
 	$md = @"
 # Step $id - $Title
 
@@ -119,6 +121,10 @@ if ($missing.Count -gt 0) {
 	exit 99
 }
 Write-Host "  fare / account / ride reachable" -ForegroundColor Green
+
+# Clear step files from any previous run (keep README-runs.md).
+Get-ChildItem $Ev -Filter "*.md" | Where-Object { $_.Name -match '^\d\d-' } | Remove-Item -Force
+Remove-Item (Join-Path $Ev "04-inter-service.log") -ErrorAction SilentlyContinue
 
 # ------------------------------------------------- 1. register + login ------
 Write-Head "1. Authentication (account-service)"
@@ -168,11 +174,22 @@ if (-not $passToken -or -not $drvToken) {
 	exit 98
 }
 
-# -------------------------------------------------- 2. fare estimate --------
-Write-Head "2. Fare estimate (documented rule: 300 + 120 x distanceKm)"
-$evRideId = "RIDE-EV-$runId"
+# --------------------------------------------------- 2. ride creation -------
+Write-Head "2. Ride creation (ride-management-service)"
+$rideBody = @{
+	passengerId = $passId
+	pickup      = @{ placeName = "Colombo Fort";    latitude = 6.9344; longitude = 79.8428 }
+	destination = @{ placeName = "Bambalapitiya"; latitude = 6.8936; longitude = 79.8563 }
+} | ConvertTo-Json -Depth 5
+$r = Invoke-Api POST "$RideBase/api/rides" $rideBody $passToken
+$rideId = [regex]::Match($r.body, '"rideId"\s*:\s*"([^"]+)"').Groups[1].Value
+if (-not $rideId) { $rideId = [regex]::Match($r.body, '"id"\s*:\s*"([^"]+)"').Groups[1].Value }
+Add-Step "Create ride" POST "$RideBase/api/rides" $rideBody $r "HTTP 201 + ride id" ($r.status -ge 200 -and $r.status -lt 300 -and $rideId)
+
+# -------------------------------------------------- 3. fare estimate --------
+Write-Head "3. Fare estimate (documented rule: 300 + 120 x distanceKm)"
 $estBody = @{
-	rideId = $evRideId; pickupLocation = "Colombo Fort"
+	rideId = $rideId; pickupLocation = "Colombo Fort"
 	destinationLocation = "Bambalapitiya"; distanceKm = 5.0
 } | ConvertTo-Json
 $r = Invoke-Api POST "$FareBase/fares/estimate" $estBody $passToken
@@ -181,18 +198,11 @@ if (-not $fareId) { $fareId = [regex]::Match($r.body, '"(?:fareId|id)"\s*:\s*"([
 Add-Step "Estimate fare (5.0 km -> LKR 900.00)" POST "$FareBase/fares/estimate" $estBody $r `
 	"HTTP 200, amount 900.00" (($r.status -eq 200 -or $r.status -eq 201) -and $r.body -match '900')
 
-# --------------------------------------------------- 3. ride lifecycle ------
-Write-Head "3. Ride lifecycle (ride-management-service)"
-$rideBody = @{
-	passengerId = $passId
-	pickup      = @{ placeName = "Colombo Fort";    latitude = 6.9344; longitude = 79.8428 }
-	destination = @{ placeName = "Bambalapitiya"; latitude = 6.8936; longitude = 79.8563 }
-} | ConvertTo-Json -Depth 5
-$r = Invoke-Api POST "$RideBase/api/rides" $rideBody $passToken
-$rideId = [regex]::Match($r.body, '"rideId"\s*:\s*"([^"]+)"').Groups[1].Value
-Add-Step "Create ride" POST "$RideBase/api/rides" $rideBody $r "HTTP 201 + rideId" ($r.status -ge 200 -and $r.status -lt 300 -and $rideId)
+# --------------------------------------------- 4. ride lifecycle ------------
+Write-Head "4. Ride lifecycle (assign -> accept -> start -> complete)"
 
-$r = Invoke-Api PATCH "$RideBase/api/rides/$rideId/assign-driver" (@{ driverId = $drvId } | ConvertTo-Json) $passToken
+# Ride RBAC: assign/accept/start/complete -> DRIVER or ADMIN, create -> PASSENGER
+$r = Invoke-Api PATCH "$RideBase/api/rides/$rideId/assign-driver" (@{ driverId = $drvId } | ConvertTo-Json) $drvToken
 Add-Step "Assign driver" PATCH "$RideBase/api/rides/$rideId/assign-driver" (@{ driverId = $drvId } | ConvertTo-Json) $r "HTTP 2xx" ($r.status -ge 200 -and $r.status -lt 300)
 
 $r = Invoke-Api PATCH "$RideBase/api/rides/$rideId/accept" $null $drvToken
@@ -225,7 +235,7 @@ if (-not $paymentId) { $paymentId = [regex]::Match($r.body, '"id"\s*:\s*"([^"]+)
 Add-Step "Pay with CASH" POST "$FareBase/payments" $payBody $r "HTTP 2xx + COMPLETED" (($r.status -ge 200 -and $r.status -lt 300) -and $r.body -match 'COMPLETED')
 
 $r = Invoke-Api GET "$FareBase/receipts/payment/$paymentId" $null $passToken
-Add-Step "Retrieve receipt for completed payment" GET "$FareBase/receipts/payment/$paymentId" "" $r "HTTP 200 + receipt" ($r.status -eq 200 -and $r.body -match 'receipt|Receipt|RECEIPT')
+Add-Step "Retrieve receipt for completed payment" GET "$FareBase/receipts/payment/$paymentId" "" $r "HTTP 200 + receipt" ($r.status -eq 200 -and $r.body -match '"paymentId"|issuedAt|details')
 
 # ---------------------------------------------------- 6. negative cases -----
 Write-Head "6. Negative cases (brief: at least two failures)"
@@ -240,11 +250,30 @@ Add-Step "NEGATIVE 2 - invalid distance (-5 km) validation" POST "$FareBase/fare
 $r = Invoke-Api POST "$FareBase/fares/$fareId/finalize" $null $passToken
 Add-Step "NEGATIVE 3 - PASSENGER tries finalize (RBAC)" POST "$FareBase/fares/$fareId/finalize" "" $r "HTTP 403" ($r.status -eq 403)
 
-$cardBody = @{ fareId = $fareId; amount = 60000; method = "CARD" } | ConvertTo-Json
+# A fare ABOVE the CARD decline limit (LKR 50,000): 300 + 120 x 500 km = 60,300.
+# Uses a synthetic ride id on purpose - finalize falls back to the ESTIMATE
+# distance (fail-open), so the confirmed amount stays 60,300.00.
+$bigEst = @{
+	rideId = "RIDE-EV-BIG-$runId"; pickupLocation = "Jaffna"
+	destinationLocation = "Colombo"; distanceKm = 500
+} | ConvertTo-Json
+$r = Invoke-Api POST "$FareBase/fares/estimate" $bigEst $passToken
+$bigFareId = [regex]::Match($r.body, '"(?:fareId|id)"\s*:\s*"([^"]+)"').Groups[1].Value
+Add-Step "NEGATIVE 4a - estimate above CARD limit (500 km -> LKR 60,300)" POST "$FareBase/fares/estimate" $bigEst $r `
+	"HTTP 201, amount 60300" (($r.status -eq 201 -or $r.status -eq 200) -and $r.body -match '60300')
+
+$r = Invoke-Api POST "$FareBase/fares/$bigFareId/finalize" $null $drvToken
+$bigAmount = "60300.00"
+$m2 = [regex]::Match($r.body, '"amount"\s*:\s*"?([0-9]+(?:\.[0-9]{1,2})?)')
+if ($m2.Success) { $bigAmount = $m2.Groups[1].Value }
+Add-Step "NEGATIVE 4b - confirm big fare" POST "$FareBase/fares/$bigFareId/finalize" "" $r `
+	"HTTP 200 + amount 60300" (($r.status -ge 200 -and $r.status -lt 300) -and $r.body -match '60300')
+
+$cardBody = @{ fareId = $bigFareId; amount = [decimal]$bigAmount; method = "CARD" } | ConvertTo-Json
 $r = Invoke-Api POST "$FareBase/payments" $cardBody $passToken
 $failedPaymentId = [regex]::Match($r.body, '"paymentId"\s*:\s*"([^"]+)"').Groups[1].Value
 if (-not $failedPaymentId) { $failedPaymentId = [regex]::Match($r.body, '"id"\s*:\s*"([^"]+)"').Groups[1].Value }
-Add-Step "NEGATIVE 4 - CARD above LKR 50,000 declines" POST "$FareBase/payments" $cardBody $r "FAILED status" ($r.body -match 'FAILED')
+Add-Step "NEGATIVE 4c - CARD above LKR 50,000 declines" POST "$FareBase/payments" $cardBody $r "FAILED status" ($r.body -match 'FAILED')
 
 $r = Invoke-Api GET "$FareBase/receipts/payment/$failedPaymentId" $null $passToken
 Add-Step "NEGATIVE 5 - no receipt exists for FAILED payment" GET "$FareBase/receipts/payment/$failedPaymentId" "" $r "HTTP 404" ($r.status -eq 404)

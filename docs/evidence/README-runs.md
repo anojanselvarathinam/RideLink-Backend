@@ -21,7 +21,11 @@ mvn -f "C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\fare-paymen
   Tee-Object -FilePath "C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\docs\evidence\logs\fare.log"
 
 # Terminal 2 - account-service (8081)
+# ADMIN_USERNAME/ADMIN_PASSWORD seed the default admin account on first start
+# (used for the demo login; they are env-only, never committed).
 $env:JWT_SECRET = "QHyt8df435gu4JmwCtAfeffMQd4IVd0tEDQ9m9BKoYc="
+$env:ADMIN_USERNAME = "admin"
+$env:ADMIN_PASSWORD = "Admin123!"
 mvn -f "C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\account-service\pom.xml" spring-boot:run 2>&1 |
   Tee-Object -FilePath "C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\docs\evidence\logs\account.log"
 
@@ -50,6 +54,9 @@ Output lands in `docs\evidence\`:
 - `04-inter-service.log` — proof fare-payment called ride-management
 
 Exit code = number of failed steps (0 = perfect).
+
+Seeded demo credentials (account-service, created on first successful start):
+`admin` / `Admin123!` (login identifier = `admin`, email `admin@ridelink.com`).
 
 ## 4. Stop the services
 

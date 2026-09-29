@@ -3,9 +3,13 @@ package com.ridelink.fare_payment_service.client;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.Optional;
 
@@ -33,6 +37,11 @@ import java.util.Optional;
  * unusable payload) is logged and swallowed - the caller falls back to the
  * estimated distance, so a ride-management outage never blocks finalization.
  * No cross-service database access: the data is obtained through the public API.
+ *
+ * Authentication: ride-management requires a JWT on every request, so the
+ * inbound caller's {@code Authorization: Bearer} header is forwarded on this
+ * outbound call (token propagation - the service never calls another service
+ * anonymously).
  */
 @Component
 public class RideManagementClient {
@@ -48,6 +57,25 @@ public class RideManagementClient {
 	}
 
 	/**
+	 * Returns the inbound {@code Authorization: Bearer <JWT>} header so it can
+	 * be forwarded on the outbound call (token propagation).
+	 *
+	 * @return the caller's Authorization header value, or empty when there is
+	 *         no servlet request in scope (unit tests, background jobs) - the
+	 *         call then simply follows the documented fail-open path
+	 */
+	private static Optional<String> currentBearerToken() {
+		RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
+		if (attributes instanceof ServletRequestAttributes servletAttributes) {
+			String authorization = servletAttributes.getRequest().getHeader(HttpHeaders.AUTHORIZATION);
+			if (authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
+				return Optional.of(authorization);
+			}
+		}
+		return Optional.empty();
+	}
+
+	/**
 	 * Fetches the actual distance of a completed ride.
 	 *
 	 * @return the distance in km, or empty when it could not be obtained
@@ -60,12 +88,16 @@ public class RideManagementClient {
 		try {
 			RideResponse ride = restClient.get()
 				.uri("/rides/{rideId}", rideId)
+				.headers(headers -> currentBearerToken()
+					.ifPresent(token -> headers.set(HttpHeaders.AUTHORIZATION, token)))
 				.retrieve()
 				.body(RideResponse.class);
 			if (ride == null || ride.distanceKm() == null || ride.distanceKm() <= 0) {
 				log.warn("ride-management returned no usable distanceKm for ride {}", rideId);
 				return Optional.empty();
 			}
+			log.info("Fetched ride {} from ride-management: status={}, distanceKm={} km",
+				rideId, ride.status(), ride.distanceKm());
 			return Optional.of(ride.distanceKm());
 		} catch (RestClientException e) {
 			log.warn("Could not fetch ride {} from ride-management at {} - falling back to estimated distance: {}",

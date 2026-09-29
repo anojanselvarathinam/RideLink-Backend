@@ -1,0 +1,56 @@
+# Running the system for evidence capture
+
+All four services need the **same** `JWT_SECRET` (they validate each other's
+tokens). MongoDB must already be running (`C:\MongoDB\bin\mongod.exe`).
+
+## 1. Set the secret (once per terminal session you use)
+
+```powershell
+$env:JWT_SECRET = "QHyt8df435gu4JmwCtAfeffMQd4IVd0tEDQ9m9BKoYc="
+```
+
+## 2. Start each service in its own terminal
+
+Logs are tee'd into `docs\evidence\logs\` so the script can extract
+inter-service proof afterwards.
+
+```powershell
+# Terminal 1 - fare-payment (8080)
+$env:JWT_SECRET = "QHyt8df435gu4JmwCtAfeffMQd4IVd0tEDQ9m9BKoYc="
+mvn -f "C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\fare-payment-service\pom.xml" spring-boot:run 2>&1 |
+  Tee-Object -FilePath "C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\docs\evidence\logs\fare.log"
+
+# Terminal 2 - account-service (8081)
+$env:JWT_SECRET = "QHyt8df435gu4JmwCtAfeffMQd4IVd0tEDQ9m9BKoYc="
+mvn -f "C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\account-service\pom.xml" spring-boot:run 2>&1 |
+  Tee-Object -FilePath "C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\docs\evidence\logs\account.log"
+
+# Terminal 3 - ride-management (8082)
+$env:JWT_SECRET = "QHyt8df435gu4JmwCtAfeffMQd4IVd0tEDQ9m9BKoYc="
+mvn -f "C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\ride-management-service\pom.xml" spring-boot:run 2>&1 |
+  Tee-Object -FilePath "C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\docs\evidence\logs\ride.log"
+
+# Terminal 4 - driver-vehicle (8083) - optional for the script, needed for the demo
+$env:JWT_SECRET = "QHyt8df435gu4JmwCtAfeffMQd4IVd0tEDQ9m9BKoYc="
+mvn -f "C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\driver-vehicle-service\pom.xml" spring-boot:run 2>&1 |
+  Tee-Object -FilePath "C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\docs\evidence\logs\driver.log"
+```
+
+Wait until each prints `Started ... in X seconds` (fare also auto-opens Swagger).
+
+## 3. Run the evidence capture
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\scripts\evidence-run.ps1"
+```
+
+Output lands in `docs\evidence\`:
+- `00-summary.md` — PASS/FAIL table (report-ready)
+- `01..NN-*.md` — every request/response pair
+- `04-inter-service.log` — proof fare-payment called ride-management
+
+Exit code = number of failed steps (0 = perfect).
+
+## 4. Stop the services
+
+`Ctrl+C` in each terminal.

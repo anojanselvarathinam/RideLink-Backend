@@ -11,7 +11,7 @@ Part of the RideLink microservices system. Owned by: Sujany George Stanislas.
 ## Tech Stack
 - Java 21, Spring Boot 4.1.1
 - Spring Data MongoDB
-- Spring Security (temporary open config; JWT integration pending)
+- Spring Security (JWT resource server, HS256 — roles PASSENGER/DRIVER/ADMIN)
 - Springdoc OpenAPI (Swagger UI)
 - JUnit 5 + Mockito for unit testing
 
@@ -21,14 +21,27 @@ Part of the RideLink microservices system. Owned by: Sujany George Stanislas.
 - MongoDB running on localhost:27017
 
 ## Configuration
-Database config in src/main/resources/application.properties. URI: mongodb://localhost:27017/driver_db
+
+Database config in `src/main/resources/application.properties`:
+
+```properties
+spring.mongodb.uri=${RIDE_VEHICLE_MONGODB_URI:mongodb://localhost:27017/driver_db}
+```
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `JWT_SECRET` | **Yes** — startup fails fast without it | HS256 secret shared with the other three services (tokens issued by Account Service). ≥ 32 bytes; never committed. |
+| `RIDE_VEHICLE_MONGODB_URI` | No | Overrides the local MongoDB URI above. |
 
 ## Running MongoDB (if not running as a Windows service)
 & "C:\Program Files\MongoDB\Server\8.2\bin\mongod.exe" --dbpath "C:\Program Files\MongoDB\Server\8.2\data\db"
 
 ## Running the Service
+```powershell
+$env:JWT_SECRET = "<your base64 secret>"
 .\mvnw.cmd spring-boot:run
-Service runs on port 8083.
+```
+Service runs on port 8083. (Tests need no environment variables.)
 
 ## API Documentation
 Swagger UI: http://localhost:8083/swagger-ui.html

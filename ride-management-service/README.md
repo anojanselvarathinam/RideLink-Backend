@@ -33,6 +33,13 @@ spring.mongodb.uri=${RIDE_MANAGEMENT_MONGODB_URI:mongodb://localhost:27017/ridel
 
 Set `RIDE_MANAGEMENT_MONGODB_URI` to override the local MongoDB URI.
 
+### Environment variables
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `JWT_SECRET` | **Yes** — startup fails fast without it | HS256 secret shared with the other three services (validate-only here; Account Service issues the tokens). ≥ 32 bytes; never committed. |
+| `RIDE_MANAGEMENT_MONGODB_URI` | No | Overrides the local MongoDB URI (below). |
+
 ## Prerequisites
 
 - Java 21
@@ -43,6 +50,7 @@ Set `RIDE_MANAGEMENT_MONGODB_URI` to override the local MongoDB URI.
 From this directory on Windows:
 
 ```powershell
+$env:JWT_SECRET = "<your base64 secret>"
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -129,22 +137,30 @@ Validation covers required passenger ID, pickup and destination details, driver 
 
 ## Security Status
 
-Current Ride Management APIs use a temporary permit-all security configuration because the Account Service JWT contract is not finalized.
+Ride Management Service is a JWT resource server. Every endpoint requires
+`Authorization: Bearer <JWT>` (401 otherwise), except Swagger/OpenAPI paths.
+Tokens are issued by Account Service and validated locally against the shared
+`JWT_SECRET` (HS256).
 
-Before final integrated submission, this should be replaced with JWT authentication and role-based authorization once the Account Service contract is available.
+| Endpoints | Required role |
+|---|---|
+| `POST /api/rides` | PASSENGER or ADMIN |
+| `PATCH .../assign-driver`, `/accept`, `/start`, `/complete` | DRIVER or ADMIN |
+| `PATCH .../cancel` | PASSENGER, DRIVER, or ADMIN |
+| `GET /api/rides...`, `GET /rides/{rideId}` | Any authenticated user |
 
 ## Integration Dependencies
 
-Driver & Vehicle integration is pending because no usable Driver & Vehicle API contract currently exists.
-
-The current `assign-driver` endpoint accepts an externally supplied `driverId`. Future integration should validate:
+`assign-driver` accepts an externally supplied `driverId` (validation against
+Driver & Vehicle Service is not yet implemented — see Known Limitations). When
+that integration is added it should validate:
 
 - driver existence
 - availability
 - eligibility or service area
 - busy or available state
 
-No Driver & Vehicle API paths are assumed by this service yet.
+Until then, this service assumes no Driver & Vehicle API paths.
 
 ## Fare & Payment Integration
 
@@ -158,6 +174,6 @@ This returns the ride projection needed for fare finalization. The response maps
 
 ## Known Limitations
 
-- Driver availability and eligibility are not validated until the Driver & Vehicle Service contract is available.
-- Authentication and role-based authorization are pending the Account Service JWT contract.
+- Driver availability and eligibility are not validated on `assign-driver`: the endpoint stores the supplied `driverId` as-is. Validating against Driver & Vehicle Service (existence, availability, service area) is the next integration step — the Driver & Vehicle API contract now exists in this repository (`../driver-vehicle-service`).
+- Authentication and role-based authorization are implemented (JWT, see Security Status); there is no refresh-token flow yet.
 - Fare calculation and payment processing are owned by Fare & Payment Service; Ride Management only exposes ride distance/status data for compatibility.

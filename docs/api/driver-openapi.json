@@ -1,0 +1,325 @@
+﻿{
+    "openapi":  "3.1.0",
+    "info":  {
+                 "title":  "OpenAPI definition",
+                 "version":  "v0"
+             },
+    "servers":  [
+                    {
+                        "url":  "http://localhost:8083",
+                        "description":  "Generated server url"
+                    }
+                ],
+    "paths":  {
+                  "/api/drivers":  {
+                                       "get":  {
+                                                   "tags":  [
+                                                                "driver-controller"
+                                                            ],
+                                                   "operationId":  "getAllDrivers",
+                                                   "responses":  {
+                                                                     "200":  {
+                                                                                 "description":  "OK",
+                                                                                 "content":  {
+                                                                                                 "*/*":  {
+                                                                                                             "schema":  {
+                                                                                                                            "type":  "array",
+                                                                                                                            "items":  {
+                                                                                                                                          "$ref":  "#/components/schemas/DriverResponse"
+                                                                                                                                      }
+                                                                                                                        }
+                                                                                                         }
+                                                                                             }
+                                                                             }
+                                                                 }
+                                               },
+                                       "post":  {
+                                                    "tags":  [
+                                                                 "driver-controller"
+                                                             ],
+                                                    "operationId":  "createDriver",
+                                                    "requestBody":  {
+                                                                        "content":  {
+                                                                                        "application/json":  {
+                                                                                                                 "schema":  {
+                                                                                                                                "$ref":  "#/components/schemas/DriverRequest"
+                                                                                                                            }
+                                                                                                             }
+                                                                                    },
+                                                                        "required":  true
+                                                                    },
+                                                    "responses":  {
+                                                                      "200":  {
+                                                                                  "description":  "OK",
+                                                                                  "content":  {
+                                                                                                  "*/*":  {
+                                                                                                              "schema":  {
+                                                                                                                             "$ref":  "#/components/schemas/DriverResponse"
+                                                                                                                         }
+                                                                                                          }
+                                                                                              }
+                                                                              }
+                                                                  }
+                                                }
+                                   },
+                  "/api/drivers/{id}/location":  {
+                                                     "patch":  {
+                                                                   "tags":  [
+                                                                                "driver-controller"
+                                                                            ],
+                                                                   "operationId":  "updateLocation",
+                                                                   "parameters":  [
+                                                                                      {
+                                                                                          "name":  "id",
+                                                                                          "in":  "path",
+                                                                                          "required":  true,
+                                                                                          "schema":  {
+                                                                                                         "type":  "string"
+                                                                                                     }
+                                                                                      }
+                                                                                  ],
+                                                                   "requestBody":  {
+                                                                                       "content":  {
+                                                                                                       "application/json":  {
+                                                                                                                                "schema":  {
+                                                                                                                                               "$ref":  "#/components/schemas/LocationUpdateRequest"
+                                                                                                                                           }
+                                                                                                                            }
+                                                                                                   },
+                                                                                       "required":  true
+                                                                                   },
+                                                                   "responses":  {
+                                                                                     "200":  {
+                                                                                                 "description":  "OK",
+                                                                                                 "content":  {
+                                                                                                                 "*/*":  {
+                                                                                                                             "schema":  {
+                                                                                                                                            "$ref":  "#/components/schemas/DriverResponse"
+                                                                                                                                        }
+                                                                                                                         }
+                                                                                                             }
+                                                                                             }
+                                                                                 }
+                                                               }
+                                                 },
+                  "/api/drivers/{id}/availability":  {
+                                                         "patch":  {
+                                                                       "tags":  [
+                                                                                    "driver-controller"
+                                                                                ],
+                                                                       "operationId":  "updateAvailability",
+                                                                       "parameters":  [
+                                                                                          {
+                                                                                              "name":  "id",
+                                                                                              "in":  "path",
+                                                                                              "required":  true,
+                                                                                              "schema":  {
+                                                                                                             "type":  "string"
+                                                                                                         }
+                                                                                          },
+                                                                                          {
+                                                                                              "name":  "status",
+                                                                                              "in":  "query",
+                                                                                              "required":  true,
+                                                                                              "schema":  {
+                                                                                                             "type":  "string",
+                                                                                                             "enum":  [
+                                                                                                                          "ONLINE",
+                                                                                                                          "OFFLINE"
+                                                                                                                      ]
+                                                                                                         }
+                                                                                          }
+                                                                                      ],
+                                                                       "responses":  {
+                                                                                         "200":  {
+                                                                                                     "description":  "OK",
+                                                                                                     "content":  {
+                                                                                                                     "*/*":  {
+                                                                                                                                 "schema":  {
+                                                                                                                                                "$ref":  "#/components/schemas/DriverResponse"
+                                                                                                                                            }
+                                                                                                                             }
+                                                                                                                 }
+                                                                                                 }
+                                                                                     }
+                                                                   }
+                                                     },
+                  "/api/drivers/{id}":  {
+                                            "get":  {
+                                                        "tags":  [
+                                                                     "driver-controller"
+                                                                 ],
+                                                        "operationId":  "getDriverById",
+                                                        "parameters":  [
+                                                                           {
+                                                                               "name":  "id",
+                                                                               "in":  "path",
+                                                                               "required":  true,
+                                                                               "schema":  {
+                                                                                              "type":  "string"
+                                                                                          }
+                                                                           }
+                                                                       ],
+                                                        "responses":  {
+                                                                          "200":  {
+                                                                                      "description":  "OK",
+                                                                                      "content":  {
+                                                                                                      "*/*":  {
+                                                                                                                  "schema":  {
+                                                                                                                                 "$ref":  "#/components/schemas/DriverResponse"
+                                                                                                                             }
+                                                                                                              }
+                                                                                                  }
+                                                                                  }
+                                                                      }
+                                                    },
+                                            "delete":  {
+                                                           "tags":  [
+                                                                        "driver-controller"
+                                                                    ],
+                                                           "operationId":  "deleteDriver",
+                                                           "parameters":  [
+                                                                              {
+                                                                                  "name":  "id",
+                                                                                  "in":  "path",
+                                                                                  "required":  true,
+                                                                                  "schema":  {
+                                                                                                 "type":  "string"
+                                                                                             }
+                                                                              }
+                                                                          ],
+                                                           "responses":  {
+                                                                             "200":  {
+                                                                                         "description":  "OK"
+                                                                                     }
+                                                                         }
+                                                       }
+                                        },
+                  "/api/drivers/available":  {
+                                                 "get":  {
+                                                             "tags":  [
+                                                                          "driver-controller"
+                                                                      ],
+                                                             "operationId":  "getAvailableDrivers",
+                                                             "parameters":  [
+                                                                                {
+                                                                                    "name":  "serviceArea",
+                                                                                    "in":  "query",
+                                                                                    "required":  true,
+                                                                                    "schema":  {
+                                                                                                   "type":  "string"
+                                                                                               }
+                                                                                }
+                                                                            ],
+                                                             "responses":  {
+                                                                               "200":  {
+                                                                                           "description":  "OK",
+                                                                                           "content":  {
+                                                                                                           "*/*":  {
+                                                                                                                       "schema":  {
+                                                                                                                                      "type":  "array",
+                                                                                                                                      "items":  {
+                                                                                                                                                    "$ref":  "#/components/schemas/DriverResponse"
+                                                                                                                                                }
+                                                                                                                                  }
+                                                                                                                   }
+                                                                                                       }
+                                                                                       }
+                                                                           }
+                                                         }
+                                             }
+              },
+    "components":  {
+                       "schemas":  {
+                                       "DriverRequest":  {
+                                                             "type":  "object",
+                                                             "properties":  {
+                                                                                "userId":  {
+                                                                                               "type":  "integer",
+                                                                                               "format":  "int64"
+                                                                                           },
+                                                                                "vehicleNumber":  {
+                                                                                                      "type":  "string",
+                                                                                                      "minLength":  1
+                                                                                                  },
+                                                                                "vehicleType":  {
+                                                                                                    "type":  "string",
+                                                                                                    "enum":  [
+                                                                                                                 "CAR",
+                                                                                                                 "VAN",
+                                                                                                                 "TUKTUK",
+                                                                                                                 "MOTORBIKE"
+                                                                                                             ]
+                                                                                                },
+                                                                                "serviceArea":  {
+                                                                                                    "type":  "string"
+                                                                                                }
+                                                                            },
+                                                             "required":  [
+                                                                              "userId",
+                                                                              "vehicleNumber",
+                                                                              "vehicleType"
+                                                                          ]
+                                                         },
+                                       "DriverResponse":  {
+                                                              "type":  "object",
+                                                              "properties":  {
+                                                                                 "id":  {
+                                                                                            "type":  "string"
+                                                                                        },
+                                                                                 "userId":  {
+                                                                                                "type":  "integer",
+                                                                                                "format":  "int64"
+                                                                                            },
+                                                                                 "vehicleNumber":  {
+                                                                                                       "type":  "string"
+                                                                                                   },
+                                                                                 "vehicleType":  {
+                                                                                                     "type":  "string",
+                                                                                                     "enum":  [
+                                                                                                                  "CAR",
+                                                                                                                  "VAN",
+                                                                                                                  "TUKTUK",
+                                                                                                                  "MOTORBIKE"
+                                                                                                              ]
+                                                                                                 },
+                                                                                 "availabilityStatus":  {
+                                                                                                            "type":  "string",
+                                                                                                            "enum":  [
+                                                                                                                         "ONLINE",
+                                                                                                                         "OFFLINE"
+                                                                                                                     ]
+                                                                                                        },
+                                                                                 "currentLat":  {
+                                                                                                    "type":  "number",
+                                                                                                    "format":  "double"
+                                                                                                },
+                                                                                 "currentLng":  {
+                                                                                                    "type":  "number",
+                                                                                                    "format":  "double"
+                                                                                                },
+                                                                                 "serviceArea":  {
+                                                                                                     "type":  "string"
+                                                                                                 }
+                                                                             }
+                                                          },
+                                       "LocationUpdateRequest":  {
+                                                                     "type":  "object",
+                                                                     "properties":  {
+                                                                                        "currentLat":  {
+                                                                                                           "type":  "number",
+                                                                                                           "format":  "double"
+                                                                                                       },
+                                                                                        "currentLng":  {
+                                                                                                           "type":  "number",
+                                                                                                           "format":  "double"
+                                                                                                       }
+                                                                                    },
+                                                                     "required":  [
+                                                                                      "currentLat",
+                                                                                      "currentLng"
+                                                                                  ]
+                                                                 }
+                                   }
+                   }
+}

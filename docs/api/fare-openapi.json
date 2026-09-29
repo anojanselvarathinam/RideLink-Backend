@@ -1,0 +1,517 @@
+﻿{
+    "openapi":  "3.1.0",
+    "info":  {
+                 "title":  "Fare \u0026 Payment Service API",
+                 "description":  "REST API for ride fares, payments and receipts in the RideLink system",
+                 "version":  "1.0.0"
+             },
+    "servers":  [
+                    {
+                        "url":  "http://localhost:8080",
+                        "description":  "Generated server url"
+                    }
+                ],
+    "paths":  {
+                  "/payments":  {
+                                    "get":  {
+                                                "tags":  [
+                                                             "payment-controller"
+                                                         ],
+                                                "operationId":  "getAllPayments",
+                                                "responses":  {
+                                                                  "200":  {
+                                                                              "description":  "OK",
+                                                                              "content":  {
+                                                                                              "*/*":  {
+                                                                                                          "schema":  {
+                                                                                                                         "type":  "array",
+                                                                                                                         "items":  {
+                                                                                                                                       "$ref":  "#/components/schemas/Payment"
+                                                                                                                                   }
+                                                                                                                     }
+                                                                                                      }
+                                                                                          }
+                                                                          }
+                                                              }
+                                            },
+                                    "post":  {
+                                                 "tags":  [
+                                                              "payment-controller"
+                                                          ],
+                                                 "summary":  "Record a simulated payment",
+                                                 "description":  "Records a payment for a CONFIRMED fare. Lifecycle: PENDING -\u003e COMPLETED or FAILED. Validation: fare must exist (404) and be CONFIRMED (409), amount must match the fare (400), method must be CASH, CARD or WALLET (400). Simulated rule: CARD payments above LKR 50,000 are declined (FAILED, no receipt). A receipt is issued automatically on success. All errors use the standard error body.",
+                                                 "operationId":  "createPayment",
+                                                 "requestBody":  {
+                                                                     "content":  {
+                                                                                     "application/json":  {
+                                                                                                              "schema":  {
+                                                                                                                             "$ref":  "#/components/schemas/PaymentRequest"
+                                                                                                                         }
+                                                                                                          }
+                                                                                 },
+                                                                     "required":  true
+                                                                 },
+                                                 "responses":  {
+                                                                   "200":  {
+                                                                               "description":  "OK",
+                                                                               "content":  {
+                                                                                               "*/*":  {
+                                                                                                           "schema":  {
+                                                                                                                          "$ref":  "#/components/schemas/Payment"
+                                                                                                                      }
+                                                                                                       }
+                                                                                           }
+                                                                           }
+                                                               }
+                                             }
+                                },
+                  "/fares/{id}/finalize":  {
+                                               "post":  {
+                                                            "tags":  [
+                                                                         "fare-controller"
+                                                                     ],
+                                                            "summary":  "Finalize a fare",
+                                                            "description":  "Sets the final distance (precedence: distanceKm query param, then the ACTUAL distance fetched from ride-management via synchronous REST by rideId, then the estimated distance as fallback) and recalculates the amount with the documented rule. The fare\u0027s distanceSource field records which source was used (REQUEST / RIDE_MANAGEMENT / ESTIMATE). Returns 404 if the fare does not exist and 409 if it was already finalized - both with the standard error body.",
+                                                            "operationId":  "finalizeFare",
+                                                            "parameters":  [
+                                                                               {
+                                                                                   "name":  "id",
+                                                                                   "in":  "path",
+                                                                                   "required":  true,
+                                                                                   "schema":  {
+                                                                                                  "type":  "string"
+                                                                                              }
+                                                                               },
+                                                                               {
+                                                                                   "name":  "distanceKm",
+                                                                                   "in":  "query",
+                                                                                   "required":  false,
+                                                                                   "schema":  {
+                                                                                                  "type":  "number",
+                                                                                                  "format":  "double"
+                                                                                              }
+                                                                               }
+                                                                           ],
+                                                            "responses":  {
+                                                                              "200":  {
+                                                                                          "description":  "OK",
+                                                                                          "content":  {
+                                                                                                          "*/*":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "$ref":  "#/components/schemas/Fare"
+                                                                                                                                 }
+                                                                                                                  }
+                                                                                                      }
+                                                                                      }
+                                                                          }
+                                                        }
+                                           },
+                  "/fares/estimate":  {
+                                          "post":  {
+                                                       "tags":  [
+                                                                    "fare-controller"
+                                                                ],
+                                                       "summary":  "Estimate a fare",
+                                                       "description":  "Calculates the fare using the documented rule: LKR 300 base fare + LKR 120 per km. The amount is never taken from the client. Status starts as ESTIMATED. Validation errors return HTTP 400 with the standard error body.",
+                                                       "operationId":  "estimateFare",
+                                                       "requestBody":  {
+                                                                           "content":  {
+                                                                                           "application/json":  {
+                                                                                                                    "schema":  {
+                                                                                                                                   "$ref":  "#/components/schemas/FareEstimateRequest"
+                                                                                                                               }
+                                                                                                                }
+                                                                                       },
+                                                                           "required":  true
+                                                                       },
+                                                       "responses":  {
+                                                                         "200":  {
+                                                                                     "description":  "OK",
+                                                                                     "content":  {
+                                                                                                     "*/*":  {
+                                                                                                                 "schema":  {
+                                                                                                                                "$ref":  "#/components/schemas/Fare"
+                                                                                                                            }
+                                                                                                             }
+                                                                                                 }
+                                                                                 }
+                                                                     }
+                                                   }
+                                      },
+                  "/receipts":  {
+                                    "get":  {
+                                                "tags":  [
+                                                             "receipt-controller"
+                                                         ],
+                                                "operationId":  "getAllReceipts",
+                                                "responses":  {
+                                                                  "200":  {
+                                                                              "description":  "OK",
+                                                                              "content":  {
+                                                                                              "*/*":  {
+                                                                                                          "schema":  {
+                                                                                                                         "type":  "array",
+                                                                                                                         "items":  {
+                                                                                                                                       "$ref":  "#/components/schemas/Receipt"
+                                                                                                                                   }
+                                                                                                                     }
+                                                                                                      }
+                                                                                          }
+                                                                          }
+                                                              }
+                                            }
+                                },
+                  "/receipts/{id}":  {
+                                         "get":  {
+                                                     "tags":  [
+                                                                  "receipt-controller"
+                                                              ],
+                                                     "summary":  "Get a receipt by id",
+                                                     "description":  "Returns 404 with the standard error body if the receipt does not exist.",
+                                                     "operationId":  "getReceiptById",
+                                                     "parameters":  [
+                                                                        {
+                                                                            "name":  "id",
+                                                                            "in":  "path",
+                                                                            "required":  true,
+                                                                            "schema":  {
+                                                                                           "type":  "string"
+                                                                                       }
+                                                                        }
+                                                                    ],
+                                                     "responses":  {
+                                                                       "200":  {
+                                                                                   "description":  "OK",
+                                                                                   "content":  {
+                                                                                                   "*/*":  {
+                                                                                                               "schema":  {
+                                                                                                                              "$ref":  "#/components/schemas/Receipt"
+                                                                                                                          }
+                                                                                                           }
+                                                                                               }
+                                                                               }
+                                                                   }
+                                                 }
+                                     },
+                  "/receipts/payment/{paymentId}":  {
+                                                        "get":  {
+                                                                    "tags":  [
+                                                                                 "receipt-controller"
+                                                                             ],
+                                                                    "summary":  "Get the receipt of a payment",
+                                                                    "description":  "Returns the automatically generated receipt for the given payment id. Returns 404 with the standard error body if the payment has no receipt (e.g. the payment FAILED).",
+                                                                    "operationId":  "getReceiptByPaymentId",
+                                                                    "parameters":  [
+                                                                                       {
+                                                                                           "name":  "paymentId",
+                                                                                           "in":  "path",
+                                                                                           "required":  true,
+                                                                                           "schema":  {
+                                                                                                          "type":  "string"
+                                                                                                      }
+                                                                                       }
+                                                                                   ],
+                                                                    "responses":  {
+                                                                                      "200":  {
+                                                                                                  "description":  "OK",
+                                                                                                  "content":  {
+                                                                                                                  "*/*":  {
+                                                                                                                              "schema":  {
+                                                                                                                                             "$ref":  "#/components/schemas/Receipt"
+                                                                                                                                         }
+                                                                                                                          }
+                                                                                                              }
+                                                                                              }
+                                                                                  }
+                                                                }
+                                                    },
+                  "/payments/{id}":  {
+                                         "get":  {
+                                                     "tags":  [
+                                                                  "payment-controller"
+                                                              ],
+                                                     "summary":  "Get a payment by id",
+                                                     "description":  "Returns 404 with the standard error body if the payment does not exist.",
+                                                     "operationId":  "getPaymentById",
+                                                     "parameters":  [
+                                                                        {
+                                                                            "name":  "id",
+                                                                            "in":  "path",
+                                                                            "required":  true,
+                                                                            "schema":  {
+                                                                                           "type":  "string"
+                                                                                       }
+                                                                        }
+                                                                    ],
+                                                     "responses":  {
+                                                                       "200":  {
+                                                                                   "description":  "OK",
+                                                                                   "content":  {
+                                                                                                   "*/*":  {
+                                                                                                               "schema":  {
+                                                                                                                              "$ref":  "#/components/schemas/Payment"
+                                                                                                                          }
+                                                                                                           }
+                                                                                               }
+                                                                               }
+                                                                   }
+                                                 }
+                                     },
+                  "/payments/fare/{fareId}":  {
+                                                  "get":  {
+                                                              "tags":  [
+                                                                           "payment-controller"
+                                                                       ],
+                                                              "summary":  "Get all payments of a fare",
+                                                              "description":  "Returns an empty list when the fare has no payments.",
+                                                              "operationId":  "getPaymentsByFareId",
+                                                              "parameters":  [
+                                                                                 {
+                                                                                     "name":  "fareId",
+                                                                                     "in":  "path",
+                                                                                     "required":  true,
+                                                                                     "schema":  {
+                                                                                                    "type":  "string"
+                                                                                                }
+                                                                                 }
+                                                                             ],
+                                                              "responses":  {
+                                                                                "200":  {
+                                                                                            "description":  "OK",
+                                                                                            "content":  {
+                                                                                                            "*/*":  {
+                                                                                                                        "schema":  {
+                                                                                                                                       "type":  "array",
+                                                                                                                                       "items":  {
+                                                                                                                                                     "$ref":  "#/components/schemas/Payment"
+                                                                                                                                                 }
+                                                                                                                                   }
+                                                                                                                    }
+                                                                                                        }
+                                                                                        }
+                                                                            }
+                                                          }
+                                              },
+                  "/fares":  {
+                                 "get":  {
+                                             "tags":  [
+                                                          "fare-controller"
+                                                      ],
+                                             "operationId":  "getAllFares",
+                                             "responses":  {
+                                                               "200":  {
+                                                                           "description":  "OK",
+                                                                           "content":  {
+                                                                                           "*/*":  {
+                                                                                                       "schema":  {
+                                                                                                                      "type":  "array",
+                                                                                                                      "items":  {
+                                                                                                                                    "$ref":  "#/components/schemas/Fare"
+                                                                                                                                }
+                                                                                                                  }
+                                                                                                   }
+                                                                                       }
+                                                                       }
+                                                           }
+                                         }
+                             },
+                  "/fares/{id}":  {
+                                      "get":  {
+                                                  "tags":  [
+                                                               "fare-controller"
+                                                           ],
+                                                  "summary":  "Get a fare by id",
+                                                  "description":  "Returns 404 with the standard error body if the fare does not exist.",
+                                                  "operationId":  "getFareById",
+                                                  "parameters":  [
+                                                                     {
+                                                                         "name":  "id",
+                                                                         "in":  "path",
+                                                                         "required":  true,
+                                                                         "schema":  {
+                                                                                        "type":  "string"
+                                                                                    }
+                                                                     }
+                                                                 ],
+                                                  "responses":  {
+                                                                    "200":  {
+                                                                                "description":  "OK",
+                                                                                "content":  {
+                                                                                                "*/*":  {
+                                                                                                            "schema":  {
+                                                                                                                           "$ref":  "#/components/schemas/Fare"
+                                                                                                                       }
+                                                                                                        }
+                                                                                            }
+                                                                            }
+                                                                }
+                                              }
+                                  },
+                  "/fares/ride/{rideId}":  {
+                                               "get":  {
+                                                           "tags":  [
+                                                                        "fare-controller"
+                                                                    ],
+                                                           "summary":  "Get all fares of a ride",
+                                                           "description":  "Used by other services (e.g. ride-management) to fetch the fares of a ride. Returns an empty list when the ride has no fares.",
+                                                           "operationId":  "getFaresByRideId",
+                                                           "parameters":  [
+                                                                              {
+                                                                                  "name":  "rideId",
+                                                                                  "in":  "path",
+                                                                                  "required":  true,
+                                                                                  "schema":  {
+                                                                                                 "type":  "string"
+                                                                                             }
+                                                                              }
+                                                                          ],
+                                                           "responses":  {
+                                                                             "200":  {
+                                                                                         "description":  "OK",
+                                                                                         "content":  {
+                                                                                                         "*/*":  {
+                                                                                                                     "schema":  {
+                                                                                                                                    "type":  "array",
+                                                                                                                                    "items":  {
+                                                                                                                                                  "$ref":  "#/components/schemas/Fare"
+                                                                                                                                              }
+                                                                                                                                }
+                                                                                                                 }
+                                                                                                     }
+                                                                                     }
+                                                                         }
+                                                       }
+                                           }
+              },
+    "components":  {
+                       "schemas":  {
+                                       "PaymentRequest":  {
+                                                              "type":  "object",
+                                                              "properties":  {
+                                                                                 "fareId":  {
+                                                                                                "type":  "string",
+                                                                                                "minLength":  1
+                                                                                            },
+                                                                                 "amount":  {
+                                                                                                "type":  "number",
+                                                                                                "exclusiveMinimum":  0
+                                                                                            },
+                                                                                 "method":  {
+                                                                                                "type":  "string",
+                                                                                                "minLength":  1,
+                                                                                                "pattern":  "(?i)(CASH|CARD|WALLET)"
+                                                                                            }
+                                                                             },
+                                                              "required":  [
+                                                                               "amount",
+                                                                               "fareId",
+                                                                               "method"
+                                                                           ]
+                                                          },
+                                       "Payment":  {
+                                                       "type":  "object",
+                                                       "properties":  {
+                                                                          "id":  {
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                          "fareId":  {
+                                                                                         "type":  "string"
+                                                                                     },
+                                                                          "amount":  {
+                                                                                         "type":  "number"
+                                                                                     },
+                                                                          "method":  {
+                                                                                         "type":  "string"
+                                                                                     },
+                                                                          "status":  {
+                                                                                         "type":  "string"
+                                                                                     }
+                                                                      }
+                                                   },
+                                       "Fare":  {
+                                                    "type":  "object",
+                                                    "properties":  {
+                                                                       "id":  {
+                                                                                  "type":  "string"
+                                                                              },
+                                                                       "rideId":  {
+                                                                                      "type":  "string"
+                                                                                  },
+                                                                       "pickupLocation":  {
+                                                                                              "type":  "string"
+                                                                                          },
+                                                                       "destinationLocation":  {
+                                                                                                   "type":  "string"
+                                                                                               },
+                                                                       "distanceKm":  {
+                                                                                          "type":  "number",
+                                                                                          "format":  "double"
+                                                                                      },
+                                                                       "amount":  {
+                                                                                      "type":  "number"
+                                                                                  },
+                                                                       "status":  {
+                                                                                      "type":  "string"
+                                                                                  },
+                                                                       "distanceSource":  {
+                                                                                              "type":  "string"
+                                                                                          }
+                                                                   }
+                                                },
+                                       "FareEstimateRequest":  {
+                                                                   "type":  "object",
+                                                                   "properties":  {
+                                                                                      "rideId":  {
+                                                                                                     "type":  "string",
+                                                                                                     "minLength":  1
+                                                                                                 },
+                                                                                      "pickupLocation":  {
+                                                                                                             "type":  "string",
+                                                                                                             "minLength":  1
+                                                                                                         },
+                                                                                      "destinationLocation":  {
+                                                                                                                  "type":  "string",
+                                                                                                                  "minLength":  1
+                                                                                                              },
+                                                                                      "distanceKm":  {
+                                                                                                         "type":  "number",
+                                                                                                         "format":  "double",
+                                                                                                         "exclusiveMinimum":  0
+                                                                                                     }
+                                                                                  },
+                                                                   "required":  [
+                                                                                    "destinationLocation",
+                                                                                    "distanceKm",
+                                                                                    "pickupLocation",
+                                                                                    "rideId"
+                                                                                ]
+                                                               },
+                                       "Receipt":  {
+                                                       "type":  "object",
+                                                       "properties":  {
+                                                                          "id":  {
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                          "paymentId":  {
+                                                                                            "type":  "string"
+                                                                                        },
+                                                                          "issuedAt":  {
+                                                                                           "type":  "string",
+                                                                                           "format":  "date-time"
+                                                                                       },
+                                                                          "details":  {
+                                                                                          "type":  "string"
+                                                                                      }
+                                                                      }
+                                                   }
+                                   },
+                       "securitySchemes":  {
+                                               "bearerAuth":  {
+                                                                  "type":  "http",
+                                                                  "description":  "JWT issued by account-service (HS256). Send as: Authorization: Bearer \u003ctoken\u003e. Claim roles: PASSENGER, DRIVER or ADMIN. Obtained from account-service after login.",
+                                                                  "scheme":  "bearer",
+                                                                  "bearerFormat":  "JWT"
+                                                              }
+                                           }
+                   }
+}

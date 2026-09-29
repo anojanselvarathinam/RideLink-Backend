@@ -25,6 +25,8 @@ import com.ridelink.ride_management_service.entity.RideStatus;
 import com.ridelink.ride_management_service.exception.InvalidRideStateException;
 import com.ridelink.ride_management_service.exception.RideNotFoundException;
 import com.ridelink.ride_management_service.repository.RideRepository;
+import com.ridelink.ride_management_service.security.AuthenticatedRideUser;
+import org.springframework.security.access.AccessDeniedException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -33,12 +35,16 @@ class RideServiceTest {
 
 	private RideRepository rideRepository;
 
+	private AuthenticatedRideUser authenticatedRideUser;
+
 	private RideService rideService;
 
 	@BeforeEach
 	void setUp() {
 		rideRepository = mock(RideRepository.class);
-		rideService = new RideService(rideRepository);
+		authenticatedRideUser = mock(AuthenticatedRideUser.class);
+		when(authenticatedRideUser.accountId()).thenReturn("P001");
+		rideService = new RideService(rideRepository, authenticatedRideUser);
 	}
 
 	@Test
@@ -70,6 +76,15 @@ class RideServiceTest {
 		assertThat(savedRide.getDriverId()).isNull();
 		assertThat(savedRide.getPickup().getPlaceName()).isEqualTo("Colombo Fort");
 		assertThat(savedRide.getDestination().getPlaceName()).isEqualTo("Bambalapitiya");
+	}
+
+	@Test
+	void rejectsCreateRideForAnotherPassengerAccount() {
+		when(authenticatedRideUser.accountId()).thenReturn("P999");
+
+		assertThatThrownBy(() -> rideService.createRide(createRequest()))
+			.isInstanceOf(AccessDeniedException.class);
+		verifyNoMoreInteractions(rideRepository);
 	}
 
 	@Test
@@ -221,6 +236,17 @@ class RideServiceTest {
 			assertThat(response.cancelledAt()).isNotNull();
 			assertThat(response.updatedAt()).isNotNull();
 		}
+	}
+
+	@Test
+	void rejectsPassengerCancellingAnotherPassengerRide() {
+		when(authenticatedRideUser.hasRole("PASSENGER")).thenReturn(true);
+		when(authenticatedRideUser.accountId()).thenReturn("P999");
+		when(rideRepository.findById("ride-1"))
+			.thenReturn(Optional.of(sampleRide("ride-1", "P001", null, RideStatus.REQUESTED)));
+
+		assertThatThrownBy(() -> rideService.cancelRide("ride-1", new CancelRideRequest("Passenger changed plans")))
+			.isInstanceOf(AccessDeniedException.class);
 	}
 
 	@Test

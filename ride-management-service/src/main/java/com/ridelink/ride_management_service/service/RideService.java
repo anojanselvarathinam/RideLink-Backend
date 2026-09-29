@@ -15,6 +15,8 @@ import com.ridelink.ride_management_service.entity.RideStatus;
 import com.ridelink.ride_management_service.exception.InvalidRideStateException;
 import com.ridelink.ride_management_service.exception.RideNotFoundException;
 import com.ridelink.ride_management_service.repository.RideRepository;
+import com.ridelink.ride_management_service.security.AuthenticatedRideUser;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -22,12 +24,17 @@ public class RideService {
 
 	private final RideRepository rideRepository;
 
-	public RideService(RideRepository rideRepository) {
+	private final AuthenticatedRideUser authenticatedRideUser;
+
+	public RideService(RideRepository rideRepository, AuthenticatedRideUser authenticatedRideUser) {
 		this.rideRepository = rideRepository;
+		this.authenticatedRideUser = authenticatedRideUser;
 	}
 
 	public RideResponse createRide(CreateRideRequest request) {
-		// Temporary integration assumption: passenger IDs are trusted until Account Service contracts are finalized.
+		if (!Objects.equals(request.passengerId(), authenticatedRideUser.accountId())) {
+			throw new AccessDeniedException("Passenger may only create rides for their own account");
+		}
 		Ride ride = Ride.requested(
 			request.passengerId(),
 			RideMapper.toLocation(request.pickup()),
@@ -70,12 +77,14 @@ public class RideService {
 		if (!hasText(ride.getDriverId())) {
 			throw new InvalidRideStateException("Ride must have an assigned driver before it can be accepted");
 		}
+		// TODO: Validate assigned-driver ownership once Driver & Vehicle Service defines the mapping between Account accountId and Driver driverId.
 		transitionRide(ride, RideStatus.ACCEPTED);
 		return saveAndMap(ride);
 	}
 
 	public RideResponse startRide(String rideId) {
 		Ride ride = findRideOrThrow(rideId);
+		// TODO: Validate assigned-driver ownership once Driver & Vehicle Service defines the mapping between Account accountId and Driver driverId.
 		transitionRide(ride, RideStatus.IN_PROGRESS);
 		return saveAndMap(ride);
 	}
@@ -85,6 +94,7 @@ public class RideService {
 			throw new IllegalArgumentException("actualDistance must be greater than 0");
 		}
 		Ride ride = findRideOrThrow(rideId);
+		// TODO: Validate assigned-driver ownership once Driver & Vehicle Service defines the mapping between Account accountId and Driver driverId.
 		transitionRide(ride, RideStatus.COMPLETED);
 		ride.setActualDistance(request.actualDistance());
 		return saveAndMap(ride);
@@ -95,6 +105,9 @@ public class RideService {
 			throw new IllegalArgumentException("cancellation reason is required");
 		}
 		Ride ride = findRideOrThrow(rideId);
+		if (authenticatedRideUser.hasRole("PASSENGER") && !Objects.equals(ride.getPassengerId(), authenticatedRideUser.accountId())) {
+			throw new AccessDeniedException("Passenger may only cancel their own rides");
+		}
 		transitionRide(ride, RideStatus.CANCELLED, request.reason());
 		return saveAndMap(ride);
 	}

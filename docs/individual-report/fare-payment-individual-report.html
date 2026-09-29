@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RideLink – Fare &amp; Payment Service — Individual Technical Documentation</title>
+<style>
+  @page { size: A4; margin: 13mm 13mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 9.5pt; line-height: 1.3; color: #141414;
+    margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  h1 { font-size: 15pt; margin: 0 0 4px; }
+  h2 { font-size: 11pt; margin: 9px 0 3px; padding-bottom: 1.5px; border-bottom: 1px solid #8a8a8a; page-break-after: avoid; }
+  h3 { font-size: 9.8pt; margin: 6px 0 2px; page-break-after: avoid; }
+  p { margin: 3.5px 0; text-align: justify; }
+  ul, ol { margin: 2px 0 4px 16px; padding: 0; }
+  li { margin: 1.2px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 8pt; margin: 4px 0; }
+  thead { display: table-header-group; }
+  th, td { border: 0.6pt solid #555; padding: 2px 4px; text-align: left; vertical-align: top; }
+  th { background: #ececec; font-weight: bold; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 8pt; }
+  pre {
+    font-family: Consolas, "Courier New", monospace; font-size: 8pt;
+    background: #f5f5f5; border: 0.6pt solid #b5b5b5; padding: 5px 7px;
+    white-space: pre-wrap; page-break-inside: avoid; margin: 4px 0;
+  }
+  figure { margin: 5px 0; text-align: center; page-break-inside: avoid; }
+  figcaption { font-size: 8.2pt; color: #333; font-style: italic; margin-top: 2px; }
+  .placeholder {
+    border: 1.4pt dashed #777; background: #fbfbfb; color: #444;
+    font-family: Consolas, monospace; font-size: 8.5pt; text-align: center;
+    padding: 6px 5px; margin: 5px 0; page-break-inside: avoid;
+  }
+  .ph-label { font-family: Georgia, serif; font-weight: bold; font-size: 8.5pt; color: #222; margin-bottom: 2px; }
+  .note { font-size: 8.5pt; color: #333; }
+  .cover { text-align: center; page-break-after: always; }
+  .cover .rule { border-top: 2.2pt solid #141414; width: 70%; margin: 26px auto; }
+  .cover h1 { font-size: 21pt; line-height: 1.25; margin: 0; }
+  .cover .meta { font-size: 11pt; line-height: 1.9; margin-top: 60px; }
+  .cover .meta b { display: inline-block; width: 190px; text-align: right; margin-right: 14px; }
+  .cover .footer { margin-top: 90px; font-size: 9.5pt; color: #333; }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<div class="cover">
+  <p style="font-size:11pt; letter-spacing:1.5px; margin-top:30px;">RIDELINK — BACKEND MICROSERVICES FOR A RIDE-SHARING PLATFORM</p>
+  <div class="rule"></div>
+  <h1>RideLink – Fare &amp; Payment Service<br>Individual Technical Documentation</h1>
+  <div class="rule"></div>
+  <div class="meta">
+    <div><b>Student:</b> S. Hithurshan</div>
+    <div><b>Student ID:</b> IT24100135</div>
+    <div><b>Assigned Microservice:</b> Fare &amp; Payment Service</div>
+    <div><b>Git Branch:</b> <span class="mono">fare-payment-service</span></div>
+    <div><b>Course:</b> IT3130 – Software Engineering Project</div>
+    <div><b>Date:</b> 30 September 2026</div>
+  </div>
+  <div class="footer">
+    Repository: github.com/anojanselvarathinam/RideLink-Backend<br>
+    Integration branch: <span class="mono">develop</span> &nbsp;·&nbsp; Release branch: <span class="mono">main</span>
+  </div>
+</div>
+
+<!-- ============================ 1 ============================ -->
+<h2>1. Introduction</h2>
+<p><b>RideLink</b> is a ride-sharing platform developed as a group Software Engineering Project. Its backend consists of
+<b>four independent Spring Boot microservices</b>, each with its own MongoDB database, so that every team member can own,
+develop and test one bounded part of the system independently and a change in one part does not require rebuilding the
+whole system. Services communicate only through documented REST APIs.</p>
+<p>My assigned service is the <b>Fare &amp; Payment Service</b>: it turns a ride's distance into a price, confirms that
+price against the completed ride, records a simulated payment, and issues a receipt. It owns the fare calculation rule,
+the payment lifecycle and rules, receipt generation, and the read APIs for this data. Ride lifecycle, driver data and
+user accounts belong to the other three services.</p>
+
+<!-- ============================ 2 ============================ -->
+<h2>2. Service Overview</h2>
+<table>
+  <tr><th style="width:32%">Item</th><th>Value (verified from the repository)</th></tr>
+  <tr><td>Service Name</td><td>Fare &amp; Payment Service (<span class="mono">fare-payment-service</span>)</td></tr>
+  <tr><td>Student Name / ID</td><td>S. Hithurshan / IT24100135</td></tr>
+  <tr><td>Technology Stack</td><td>Spring Boot (Web MVC, Security, OAuth2 Resource Server, Validation, Data MongoDB), Springdoc OpenAPI, MongoDB, Maven</td></tr>
+  <tr><td>Java Version</td><td>21 (POM <span class="mono">&lt;java.version&gt;21</span>; verified running on Java 21.0.12)</td></tr>
+  <tr><td>Spring Boot Version</td><td>4.1.1 (parent POM); Springdoc OpenAPI 3.1.1</td></tr>
+  <tr><td>Service Port</td><td>8080 (Spring Boot default; no explicit <span class="mono">server.port</span> in configuration)</td></tr>
+  <tr><td>Database</td><td>MongoDB — <span class="mono">ridelink_fare_payment_db</span> (collections <span class="mono">fares</span>, <span class="mono">payments</span>, <span class="mono">receipts</span>)</td></tr>
+  <tr><td>Main Branch</td><td><span class="mono">main</span> (release); integration on <span class="mono">develop</span>; feature branch <span class="mono">fare-payment-service</span></td></tr>
+  <tr><td>API Documentation Tool</td><td>Springdoc OpenAPI — Swagger UI (<span class="mono">/swagger-ui.html</span>) and <span class="mono">/v3/api-docs</span></td></tr>
+  <tr><td>Testing Tools</td><td>JUnit 5, Mockito, Spring test starters, Maven Surefire 3.5.6; Postman + Newman for API collection runs</td></tr>
+</table>
+
+<!-- ============================ 3 ============================ -->
+<h2>3. Responsibilities of the Service</h2>
+<h3>3.1 Implemented</h3>
+<ul class="tight">
+  <li>Estimating a fare from a distance with the documented rule <b>LKR 300.00 + LKR 120.00/km</b> (2 decimals, HALF_UP); the amount is always computed by the service, never taken from the client.</li>
+  <li>Finalising a fare with the completed ride's <b>actual distance</b> fetched from Ride Management Service (REST, token propagated), with a documented fallback to the estimated distance.</li>
+  <li>Recording simulated payments for confirmed fares (<b>PENDING → COMPLETED | FAILED</b>), amount-matching rule, CARD decline above LKR 50,000.00.</li>
+  <li>Automatic receipt issuance for completed payments; no manual receipt creation is possible.</li>
+  <li>Read APIs for fares, payments and receipts; JWT role security; uniform error responses; validation; Swagger docs; unit tests; Postman coverage.</li>
+</ul>
+<h3>3.2 Pending / incomplete</h3>
+<ul class="tight">
+  <li>Ownership checks (the caller's identity is not yet matched to the fare being paid).</li>
+  <li>Refund / payment-reversal / update APIs — payments are write-once.</li>
+  <li>An active consumer for the compatibility endpoint <span class="mono">GET /fares/ride/{rideId}</span>.</li>
+  <li>Deployment/production operation (see Section 16).</li>
+</ul>
+
+<!-- ============================ 4 ============================ -->
+<h2>4. Internal Architecture</h2>
+<p>Standard layered Spring Boot architecture: the Spring Security filter chain (JWT verification and role check)
+precedes the controllers; controllers delegate to the service layer, which uses dedicated components for calculation,
+the remote call and payment authorisation, and persists through Spring Data MongoDB repositories. All error paths
+converge on two central handlers that emit one uniform error body.</p>
+
+<figure>
+  <div class="mermaid">
+flowchart TD
+    CLI["HTTP clients<br/>Swagger UI · Postman · other services"] --> SEC["Spring Security filter chain<br/>JWT (HS256) verification · role check<br/>401 / 403 uniform error body"]
+    SEC --> FC["FareController"]
+    SEC --> PC["PaymentController"]
+    SEC --> RC["ReceiptController"]
+    FC --> FS["FareService"]
+    PC --> PS["PaymentService"]
+    RC --> RS["ReceiptService"]
+    FS --> CALC["FareCalculator<br/>300 + 120 × km, 2 dp HALF_UP"]
+    FS --> CLIENT["RideManagementClient<br/>GET /rides by rideId (REST)"]
+    PS --> SIM["PaymentSimulator<br/>CARD limit LKR 50,000"]
+    PS --> RS
+    FS --> FRepo["FareRepository"]
+    PS --> PRepo["PaymentRepository"]
+    RS --> RRepo["ReceiptRepository"]
+    FRepo --> DB[("MongoDB<br/>ridelink_fare_payment_db<br/>fares · payments · receipts")]
+    PRepo --> DB
+    RRepo --> DB
+    EH["GlobalExceptionHandler + SecurityErrorHandlers<br/>{timestamp, status, error, message, path}"] -.-> SEC
+    EH -.-> FC
+    EH -.-> PC
+  </div>
+  <figcaption>Figure 1: Internal architecture of the Fare &amp; Payment Service (as implemented).</figcaption>
+</figure>
+
+<p class="note"><b>Supporting components.</b> DTOs: <span class="mono">FareEstimateRequest</span>,
+<span class="mono">PaymentRequest</span> (bean validation) and <span class="mono">ErrorResponse</span>. Validation: Jakarta
+Bean Validation (<span class="mono">@Valid</span>) plus typed business exceptions. Exception handling:
+<span class="mono">GlobalExceptionHandler</span> maps typed and framework errors to HTTP statuses;
+<span class="mono">SecurityErrorHandlers</span> writes 401/403 inside the security filter chain — one uniform error shape
+everywhere. Security: stateless JWT resource server (Section 8). Configuration: <span class="mono">application.properties</span>
+(Mongo URI, ride-management base URL, Swagger auto-open; JWT secret environment-only). Mapping: plain setters + Spring
+Data MongoDB. State validation: fare <span class="mono">ESTIMATED → CONFIRMED</span>, payment
+<span class="mono">PENDING → COMPLETED | FAILED</span>, enforced in the services.</p>
+
+<!-- ============================ 5 ============================ -->
+<h2>5. Main Domain Models / Entities</h2>
+<p>All three are MongoDB documents (<span class="mono">@Document</span>) with a String <span class="mono">_id</span>
+generated by MongoDB; IDs from other services are stored as plain strings (no cross-database joins).</p>
+<table>
+  <tr><th style="width:14%">Entity (collection)</th><th style="width:32%">Purpose</th><th>Important fields and references</th></tr>
+  <tr><td><b>Fare</b> (<span class="mono">fares</span>)</td>
+      <td>A price for one ride: created by an estimate, confirmed once with the final distance.</td>
+      <td><span class="mono">rideId</span> — logical reference to Ride Management Service; <span class="mono">pickupLocation</span>, <span class="mono">destinationLocation</span>; <span class="mono">distanceKm</span> (Double); <span class="mono">amount</span> (BigDecimal, server-computed); <span class="mono">status</span> = ESTIMATED | CONFIRMED; <span class="mono">distanceSource</span> = REQUEST | RIDE_MANAGEMENT | ESTIMATE.</td></tr>
+  <tr><td><b>Payment</b> (<span class="mono">payments</span>)</td>
+      <td>One payment attempt against one confirmed fare.</td>
+      <td><span class="mono">fareId</span> — reference to a Fare (this service); <span class="mono">amount</span> (must equal the fare); <span class="mono">method</span> = CASH | CARD | WALLET; <span class="mono">status</span> = PENDING | COMPLETED | FAILED.</td></tr>
+  <tr><td><b>Receipt</b> (<span class="mono">receipts</span>)</td>
+      <td>Proof of a completed payment; issued automatically, one per completed payment.</td>
+      <td><span class="mono">paymentId</span> — reference to a Payment (this service); <span class="mono">issuedAt</span> (Instant); <span class="mono">details</span> (ride id, route, method, amount).</td></tr>
+</table>
+<p class="note">One fare → zero or more payments; one payment → zero or one receipt (only when completed). No account IDs
+are stored (see Section 16).</p>
+
+<!-- ============================ 6 ============================ -->
+<h2>6. API Endpoints</h2>
+<p>11 paths / 12 operations. "Authenticated" = any valid JWT (PASSENGER, DRIVER or ADMIN).</p>
+<table>
+  <thead>
+  <tr><th>Method</th><th>Endpoint</th><th>Purpose</th><th>Required role</th><th>Important request data</th><th>Important response</th></tr>
+  </thead>
+  <tr><td>POST</td><td><span class="mono">/fares/estimate</span></td><td>Create a fare estimate</td><td>PASSENGER, DRIVER, ADMIN (401 anonymous)</td><td><span class="mono">rideId</span>, <span class="mono">pickupLocation</span>, <span class="mono">destinationLocation</span>, <span class="mono">distanceKm</span> (&gt; 0)</td><td>201 Fare, amount server-computed, status ESTIMATED</td></tr>
+  <tr><td>POST</td><td><span class="mono">/fares/{id}/finalize</span></td><td>Confirm fare with final distance</td><td>DRIVER, ADMIN (403 PASSENGER)</td><td>path <span class="mono">id</span>; optional query <span class="mono">distanceKm</span> (overrides remote lookup)</td><td>200 Fare (CONFIRMED, source recorded); 404 unknown; 409 already finalized</td></tr>
+  <tr><td>GET</td><td><span class="mono">/fares</span></td><td>List fares</td><td>Authenticated</td><td>—</td><td>200 array</td></tr>
+  <tr><td>GET</td><td><span class="mono">/fares/{id}</span></td><td>Get one fare</td><td>Authenticated</td><td>path id</td><td>200 / 404</td></tr>
+  <tr><td>GET</td><td><span class="mono">/fares/ride/{rideId}</span></td><td>Fares of a ride (compatibility)</td><td>Authenticated</td><td>path rideId</td><td>200 array (empty if none)</td></tr>
+  <tr><td>POST</td><td><span class="mono">/payments</span></td><td>Record simulated payment</td><td>PASSENGER, ADMIN (401/403 otherwise)</td><td><span class="mono">fareId</span>, <span class="mono">amount</span> (&gt; 0, exact match), <span class="mono">method</span> = CASH | CARD | WALLET</td><td>201 Payment final state (+receipt); 404 fare; 409 not confirmed; 400 amount mismatch</td></tr>
+  <tr><td>GET</td><td><span class="mono">/payments</span></td><td>List payments</td><td>Authenticated</td><td>—</td><td>200 array</td></tr>
+  <tr><td>GET</td><td><span class="mono">/payments/{id}</span></td><td>Get one payment</td><td>Authenticated</td><td>path id</td><td>200 / 404</td></tr>
+  <tr><td>GET</td><td><span class="mono">/payments/fare/{fareId}</span></td><td>Payments of a fare</td><td>Authenticated</td><td>path fareId</td><td>200 array</td></tr>
+  <tr><td>GET</td><td><span class="mono">/receipts</span></td><td>List receipts</td><td>Authenticated</td><td>—</td><td>200 array</td></tr>
+  <tr><td>GET</td><td><span class="mono">/receipts/{id}</span></td><td>Get one receipt</td><td>Authenticated</td><td>path id</td><td>200 / 404</td></tr>
+  <tr><td>GET</td><td><span class="mono">/receipts/payment/{paymentId}</span></td><td>Receipt of a payment</td><td>Authenticated</td><td>path paymentId</td><td>200; 404 when no receipt exists (e.g. FAILED)</td></tr>
+</table>
+<p class="note">Deliberately <b>no creation endpoints for receipts</b> (cannot be forged) and no exposed write/delete
+endpoints for payments or fares. Swagger UI and <span class="mono">/v3/api-docs</span> are public for discoverability.</p>
+
+<!-- ============================ 7 ============================ -->
+<h2>7. Main Business Workflow</h2>
+<p><b>Estimate → finalize → payment → receipt</b>, as recorded in the joint end-to-end run
+(<span class="mono">docs/evidence/00-summary.md</span>, 20/20 steps passed, 29 September 2026):</p>
+<ol class="tight">
+  <li><b>Estimate</b> — <span class="mono">POST /fares/estimate</span> with 5.0 km → LKR 900.00 stored as <span class="mono">ESTIMATED</span>, <span class="mono">distanceSource = REQUEST</span>.</li>
+  <li><b>Finalize</b> — <span class="mono">POST /fares/{id}/finalize</span> (DRIVER/ADMIN). Distance precedence: (1) explicit <span class="mono">distanceKm</span> query → REQUEST; (2) actual distance from <span class="mono">GET /rides/{rideId}</span> at Ride Management → <span class="mono">RIDE_MANAGEMENT</span>; (3) stored estimate → <span class="mono">ESTIMATE</span>. In the run the ride had 8.5 km → LKR 1,320.00, <span class="mono">CONFIRMED</span>. Second finalize attempt → 409.</li>
+  <li><b>Pay</b> — <span class="mono">POST /payments</span> (PASSENGER/ADMIN): fare must exist (404) and be CONFIRMED (409); amount must match exactly (400). Payment saved PENDING, then authorised: CASH/WALLET approve; CARD declines above LKR 50,000.00.</li>
+  <li><b>Receipt</b> — approval → COMPLETED + automatic receipt; decline → FAILED and no receipt
+      (<span class="mono">GET /receipts/payment/{id}</span> then returns 404).</li>
+</ol>
+
+<figure>
+  <div class="mermaid">
+sequenceDiagram
+    participant C as Client (Driver / Passenger)
+    participant F as Fare and Payment Service :8080
+    participant R as Ride Management Service :8082
+    participant M as MongoDB ridelink_fare_payment_db
+    C->>F: POST /fares/estimate (rideId, 5.0 km)
+    F->>M: Fare = ESTIMATED, LKR 900.00, source REQUEST
+    F-->>C: 201 Created
+    C->>F: POST /fares/{id}/finalize
+    F->>R: GET /rides by rideId (Bearer propagated)
+    R-->>F: 200 status COMPLETED, distanceKm 8.5
+    F->>M: Fare = CONFIRMED, LKR 1320.00, source RIDE_MANAGEMENT
+    F-->>C: 200 OK
+    C->>F: POST /payments (amount 1320.00, method CASH)
+    F->>M: Payment = PENDING
+    F->>F: PaymentSimulator.authorize (CASH approved)
+    F->>M: Payment = COMPLETED, Receipt issued
+    F-->>C: 201 Created
+    C->>F: GET /receipts/payment by paymentId
+    F-->>C: 200 OK (Receipt)
+  </div>
+  <figcaption>Figure 2: Main workflow — estimate, finalize (inter-service distance lookup), payment, receipt.</figcaption>
+</figure>
+
+<!-- ============================ 8 ============================ -->
+<h2>8. Security Implementation</h2>
+<p>Stateless JWT resource server (Spring Security OAuth2 Resource Server); sessions disabled, CSRF off because every
+request carries a bearer token.</p>
+<table>
+  <thead>
+  <tr><th style="width:26%">Aspect</th><th>Implementation (from <span class="mono">SecurityConfig</span> / <span class="mono">SecurityErrorHandlers</span>)</th></tr>
+  </thead>
+  <tr><td>Authentication</td><td><span class="mono">Authorization: Bearer &lt;JWT&gt;</span>; tokens issued by Account Service after login and validated <b>locally</b> — no call to Account Service at request time.</td></tr>
+  <tr><td>JWT algorithm</td><td>HS256 via <span class="mono">NimbusJwtDecoder</span>; <span class="mono">exp</span>/<span class="mono">iat</span>/<span class="mono">nbf</span> validated automatically.</td></tr>
+  <tr><td>JWT claims used</td><td><span class="mono">sub</span> (user id), <span class="mono">role</span> (string) or <span class="mono">roles</span> (array — wins if both), <span class="mono">iat</span>, <span class="mono">exp</span>. No role claim → authenticated without roles (read-only access).</td></tr>
+  <tr><td>Roles</td><td>PASSENGER, DRIVER, ADMIN → Spring authorities <span class="mono">ROLE_*</span>.</td></tr>
+  <tr><td>Authorisation rules</td><td><span class="mono">POST /fares/estimate</span> → PASSENGER/DRIVER/ADMIN · <span class="mono">POST /fares/{id}/finalize</span> → DRIVER/ADMIN · <span class="mono">POST /payments</span> → PASSENGER/ADMIN · other endpoints → any authenticated · Swagger paths → public.</td></tr>
+  <tr><td>401 Unauthorized</td><td>Missing/malformed/expired/wrongly signed token; uniform JSON body (<i>"Authentication required: provide a valid token…"</i>) + <span class="mono">WWW-Authenticate: Bearer</span> (RFC 6750).</td></tr>
+  <tr><td>403 Forbidden</td><td>Valid token, role not allowed (<i>"Access denied: the token's role does not allow this operation"</i>).</td></tr>
+  <tr><td>Secret configuration</td><td>Signing secret read <b>only</b> from environment variable <span class="mono">JWT_SECRET</span> — never committed. Startup <b>fails fast</b> if missing or &lt; 32 bytes. Base64 values are decoded to raw bytes, other values used as raw UTF-8 (same derivation as Account Service, so both derive the same key). Unit tests generate a random secret at runtime — CI needs none. No secret/password/token appears in this document or the repository.</td></tr>
+</table>
+
+<!-- ============================ 9 ============================ -->
+<h2>9. Inter-Service Communication</h2>
+<table>
+  <tr><th style="width:15%">Status</th><th style="width:20%">Source → Target</th><th>Contract, data, reason</th></tr>
+  <tr><td><b>Implemented</b></td><td>Fare &amp; Payment → Ride Management</td>
+      <td><span class="mono">GET /rides/{rideId}</span> — synchronous REST (Spring <span class="mono">RestClient</span>,
+      base URL <span class="mono">ride-management.base-url</span> = <span class="mono">http://localhost:8082</span>), exchanging
+      ride id, status and <span class="mono">distanceKm</span>: finalization needs the authoritative distance of the completed
+      ride. The caller's <span class="mono">Authorization: Bearer</span> header is <b>propagated</b> outbound (proof:
+      <span class="mono">docs/evidence/04-inter-service.log</span>). Any failure is logged and falls back to the estimated
+      distance (<i>fail-open</i>). Synchronous REST was chosen because the distance is required before the finalize response
+      can be produced.</td></tr>
+  <tr><td><b>Shared trust</b><br>(not a runtime call)</td><td>Account → all services</td>
+      <td>Account Service issues the JWTs; this service validates them locally with the shared <span class="mono">JWT_SECRET</span>. No token-introspection call at request time.</td></tr>
+  <tr><td><b>Compatibility surface</b><br>(provided, unused)</td><td>Ride Management → Fare &amp; Payment (planned)</td>
+      <td><span class="mono">GET /fares/ride/{rideId}</span> is written for other services, but no caller exists yet — pending, not completed.</td></tr>
+  <tr><td><b>No interaction</b></td><td>Fare &amp; Payment ↔ Driver &amp; Vehicle</td>
+      <td>No calls in either direction (pricing needs no driver/vehicle data).</td></tr>
+</table>
+
+<figure>
+  <div class="mermaid">
+flowchart LR
+    A["Account Service :8081<br/>JWT issuer (HS256)"] -.->|"tokens via shared secret<br/>no runtime call"| F["Fare and Payment Service :8080"]
+    F ==>|"GET /rides by rideId<br/>Bearer token propagated<br/>actual distance (implemented)"| R["Ride Management Service :8082"]
+    R -.->|"GET /fares/ride by rideId<br/>planned - no caller yet"| F
+    D["Driver and Vehicle Service :8083"] -.- N["no interaction with fare/payment"]
+  </div>
+  <figcaption>Figure 3: Inter-service communication (solid = implemented call; dashed = trust relationship / pending).</figcaption>
+</figure>
+
+<!-- ============================ 10 ============================ -->
+<h2>10. Database Design</h2>
+<p>MongoDB (standalone, <span class="mono">localhost:27017</span>), own database
+<span class="mono">ridelink_fare_payment_db</span>, overridable via environment variable
+<span class="mono">RIDELINK_MONGODB_URI</span> (the committed default contains no credentials). Own persistence keeps the
+microservice boundary clean: no other service touches these documents, and the database can be replaced or backed up
+independently.</p>
+<table>
+  <tr><th>Collection</th><th>Key fields</th><th>ID origin</th></tr>
+  <tr><td><span class="mono">fares</span></td><td>rideId, pickupLocation, destinationLocation, distanceKm, amount, status, distanceSource</td><td><span class="mono">_id</span> by MongoDB; <span class="mono">rideId</span> from Ride Management Service</td></tr>
+  <tr><td><span class="mono">payments</span></td><td>fareId, amount, method, status</td><td><span class="mono">_id</span> by MongoDB; <span class="mono">fareId</span> references a fare (this service)</td></tr>
+  <tr><td><span class="mono">receipts</span></td><td>paymentId, issuedAt, details</td><td><span class="mono">_id</span> by MongoDB; <span class="mono">paymentId</span> references a payment (this service)</td></tr>
+</table>
+<p class="note">Cross-service references are plain strings; consistency with the referenced ride is obtained through the
+REST lookup (Section 9). Live check on 30 September 2026: three collections present, 33 fares / 20 payments / 12 receipts
+documents.</p>
+
+<figure>
+  <div class="mermaid">
+erDiagram
+    fares ||--o{ payments : "fareId"
+    payments ||--o| receipts : "paymentId (only when COMPLETED)"
+    fares {
+      string _id
+      string rideId
+      string pickupLocation
+      string destinationLocation
+      float distanceKm
+      decimal amount
+      string status
+      string distanceSource
+    }
+    payments {
+      string _id
+      string fareId
+      decimal amount
+      string method
+      string status
+    }
+    receipts {
+      string _id
+      string paymentId
+      datetime issuedAt
+      string details
+    }
+  </div>
+  <figcaption>Figure 4: Document/domain model of the three collections (relationships as enforced in code).</figcaption>
+</figure>
+
+<div class="placeholder">
+  <div class="ph-label">[INSERT DATABASE SCREENSHOT HERE]</div>
+  MongoDB Compass or mongosh on <span class="mono">ridelink_fare_payment_db</span> showing the fares / payments / receipts collections.
+</div>
+
+<!-- ============================ 11 ============================ -->
+<h2>11. Validation and Error Handling</h2>
+<p><b>Request validation:</b> <span class="mono">rideId</span>, <span class="mono">pickupLocation</span>,
+<span class="mono">destinationLocation</span> not blank; <span class="mono">distanceKm</span> required and &gt; 0; payment
+<span class="mono">fareId</span> not blank; <span class="mono">amount</span> required and &gt; 0; <span class="mono">method</span>
+must match CASH|CARD|WALLET (stored uppercase).
+<b>Business rules:</b> estimate amount computed server-side; finalize only from ESTIMATED; payment requires CONFIRMED fare
+and exact amount match; receipt only for completed payments; CARD &gt; LKR 50,000.00 declines.
+<b>Error shape (all errors):</b> <span class="mono">{"timestamp","status","error","message","path"}</span>.</p>
+<table>
+  <tr><th style="width:9%">Status</th><th>Trigger (as implemented)</th></tr>
+  <tr><td>400</td><td>Bean-validation failure; amount mismatch; no valid distance at finalize; malformed JSON; invalid parameter type</td></tr>
+  <tr><td>401 / 403</td><td>Missing/expired/invalid JWT (401); valid token with disallowed role (403)</td></tr>
+  <tr><td>404</td><td>Unknown fare/payment/receipt; receipt of a payment without one; unknown path</td></tr>
+  <tr><td>405 / 415</td><td>Unsupported HTTP method / unsupported content type</td></tr>
+  <tr><td>409</td><td>Fare already finalized; payment before the fare is CONFIRMED</td></tr>
+  <tr><td>500</td><td>Any unhandled exception (logged; generic message returned)</td></tr>
+</table>
+
+<!-- ============================ 12 ============================ -->
+<h2>12. Testing</h2>
+<p>JUnit 5 + Mockito suite in 8 classes: <b>FareCalculatorTest</b> (5 — formula, fractional distance, HALF_UP rounding),
+<b>FareServiceTest</b> (7 — estimate, finalize precedence, 404/409/400 paths), <b>PaymentServiceTest</b> (5 — approve +
+receipt, decline without receipt, unknown/unconfirmed fare, amount mismatch), <b>PaymentSimulatorTest</b> (5 — CASH/WALLET
+approve, CARD at/over the LKR 50,000 limit), <b>SecurityConfigTest</b> (7 — HS256 decoding for Base64 and raw keys,
+fail-fast on short keys, role→authority mapping), <b>RideManagementClientTest</b> (2 — blank ride id short-circuits the
+remote call), <b>ReceiptServiceTest</b> (1) and <b>FarePaymentServiceApplicationTests</b> (1 — Spring context loads with a
+runtime random <span class="mono">JWT_SECRET</span>). No external services or environment variables are required.</p>
+<p class="note">Exact latest result — <span class="mono">mvn -B -ntp -f fare-payment-service/pom.xml test</span>, 30 September 2026,
+Java 21.0.12:</p>
+<pre>Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS   (Total time: 26.452 s)</pre>
+<div class="placeholder">
+  <div class="ph-label">[INSERT TEST RESULT SCREENSHOT HERE]</div>
+  IDE / terminal screenshot of the Maven output: "BUILD SUCCESS — Tests run: 33, Failures: 0, Errors: 0, Skipped: 0".
+</div>
+<p class="note">Beyond unit tests: the shared Postman collection's <b>Fare &amp; Payment</b> folder (4 happy-path + 5 negative
+requests) and the full four-service Newman run of 29 September 2026 — <b>54 requests, 96 assertions, 0 failures</b>
+(<span class="mono">docs/evidence/00-postman-newman.txt</span>); joint end-to-end script <b>20/20 steps</b>, including the
+finalize distance lookup and the CARD-over-limit decline.</p>
+
+<!-- ============================ 13 ============================ -->
+<h2>13. API Documentation and Manual Testing</h2>
+<p>Springdoc OpenAPI 3.1.1 generates documentation from code and <span class="mono">@Operation</span> annotations:
+Swagger UI <span class="mono">http://localhost:8080/swagger-ui.html</span> (auto-opens on startup; guarded so it never
+runs in tests/CI), OpenAPI JSON <span class="mono">http://localhost:8080/v3/api-docs</span>, committed export
+<span class="mono">docs/api/fare-openapi.json</span>. UI and spec are public; calling endpoints still requires a JWT
+except those two paths. Endpoint groups: <b>Fares, Payments, Receipts</b>; authenticated "Try it out" calls use the
+<i>Authorize</i> dialog with a bearer token.</p>
+<p><b>Postman:</b> <span class="mono">postman/RideLink.postman_collection.json</span> → <b>Fare &amp; Payment</b> folder runs
+top-to-bottom (self-contained: a pre-request script builds a completed 8.5 km ride first), plus negatives: no token 401,
+invalid distance 400, passenger finalize 403, CARD above limit → FAILED, no receipt for failed payment 404. Tokens come
+from the Account folder at runtime; no secrets are stored in the collection.</p>
+<div class="placeholder">
+  <div class="ph-label">[INSERT SWAGGER UI SCREENSHOT HERE]</div>
+  <span class="mono">localhost:8080/swagger-ui.html</span> with Fares/Payments/Receipts visible (ideally one endpoint expanded).
+</div>
+<div class="placeholder">
+  <div class="ph-label">[INSERT POSTMAN SCREENSHOT HERE]</div>
+  Fare &amp; Payment folder run with green assertions, e.g. "Finalize Fare → amount is LKR 1320.00 / distanceSource RIDE_MANAGEMENT" and "CARD above LKR 50,000 declines → status is FAILED".
+</div>
+
+<!-- ============================ 14 ============================ -->
+<h2>14. Git and Version Control Evidence</h2>
+<p>Work developed on branch <span class="mono">fare-payment-service</span> and integrated into
+<span class="mono">develop</span> through pull requests (team workflow: feature branch → PR → develop → main); repository
+author <span class="mono">IT24100135</span>.</p>
+<table>
+  <tr><th style="width:9%">PR</th><th>Title</th><th style="width:26%">Branch → base</th><th style="width:16%">Status</th></tr>
+  <tr><td>#1</td><td>Fare payment service</td><td><span class="mono">fare-payment-service → develop</span></td><td>Merged</td></tr>
+  <tr><td>#7</td><td>Fare payment service</td><td><span class="mono">fare-payment-service → develop</span></td><td>Merged</td></tr>
+  <tr><td>#12</td><td>Fare payment service</td><td><span class="mono">fare-payment-service → develop</span></td><td>Merged</td></tr>
+  <tr><td>#13</td><td>security: JWT resource servers for ride &amp; driver-vehicle, unified JWT_SECRET</td><td><span class="mono">fare-payment-service → develop</span></td><td>Merged (teammate S. Anojan)</td></tr>
+</table>
+<p><b>Selected commits</b> (full hashes from <span class="mono">git log</span>):</p>
+<table>
+  <thead>
+  <tr><th style="width:13%">Date</th><th style="width:31%">Commit</th><th>Message</th></tr>
+  </thead>
+  <tr><td>2026-09-22</td><td class="mono">66a424359de1b49b372ac5c50d18fda1472a52f4</td><td>initialize RideLink microservices structure</td></tr>
+  <tr><td>2026-09-24</td><td class="mono">3885e67424b2fc985fa851db1cef9dcf08228643</td><td>Add fare estimation with documented calculation rule</td></tr>
+  <tr><td>2026-09-24</td><td class="mono">761bb36634e5b0ebf4810da94171bf5d192edb2e</td><td>Step 4 — interservice communication with ride-management (synchronous REST)</td></tr>
+  <tr><td>2026-09-24</td><td class="mono">af8ffb6a24e50e3f42dc70e9669ef5a405eb0a1c</td><td>Step 5 — JWT authentication and role-based authorization (RBAC)</td></tr>
+  <tr><td>2026-09-26</td><td class="mono">1983dc5a90aa8c12bb9568934db29e89b2b6a602</td><td>Step 6 — unit tests covering normal, boundary and failure behaviour</td></tr>
+  <tr><td>2026-09-27</td><td class="mono">ff2798ee12467ceeee9a54c521c430fac0c6a523</td><td>fix: accept account-service JWT contract (role claim + Base64 secret derivation)</td></tr>
+  <tr><td>2026-09-29</td><td class="mono">cb8af0d679b79e0a962630945b79b90d02c44d61</td><td>Add joint e2e evidence capture (20/20) and fix fare→ride token propagation</td></tr>
+</table>
+<div class="placeholder">
+  <div class="ph-label">[INSERT GITHUB BRANCH / COMMITS / PR SCREENSHOT HERE]</div>
+  <span class="mono">fare-payment-service</span> branch commits and/or merged PR #13 page (title, base <span class="mono">develop</span>, merger).
+</div>
+
+<!-- ============================ 15 ============================ -->
+<h2>15. CI/CD Status</h2>
+<p>GitHub Actions workflow <span class="mono">.github/workflows/ci.yml</span> ("CI") runs on every push to
+<span class="mono">develop</span>/<span class="mono">main</span>, every pull request to those branches, and manual
+dispatch. It executes a <b>matrix over all four services</b> (including <span class="mono">fare-payment-service</span>)
+with <span class="mono">mvn -B -ntp -f &lt;service&gt;/pom.xml test</span>, Java 21 (Temurin) + Maven cache, a
+health-checked <span class="mono">mongo:8</span> service container, and <span class="mono">fail-fast: false</span> so all
+four results stay visible. Tests need no committed secrets (each Spring test context generates its own random
+<span class="mono">JWT_SECRET</span>). The four most recent runs on <span class="mono">develop</span> (29 September 2026)
+all completed <b>successfully</b> — run IDs 36579566376, 36581728431, 36590722143, 36609004206 (latest
+<span class="mono">completed / success</span>). <i>Deployment</i> (CD) is not implemented — CI only builds and tests.</p>
+<div class="placeholder">
+  <div class="ph-label">[INSERT CI PIPELINE SCREENSHOT HERE]</div>
+  GitHub → Actions → latest green "CI" run showing the four jobs (Tests / fare-payment-service among them).
+</div>
+
+<!-- ============================ 16 ============================ -->
+<h2>16. Limitations and Pending Work</h2>
+<ul class="tight">
+  <li><b>No ownership validation:</b> any authenticated PASSENGER can pay any confirmed fare; no passenger↔fare binding (no account IDs stored here).</li>
+  <li><b>Fail-open finalization:</b> if Ride Management Service is unreachable, the fare is confirmed with the estimated distance (<span class="mono">distanceSource = ESTIMATE</span>), which may differ slightly from the true distance.</li>
+  <li><b>Coarse read authorisation:</b> every authenticated role can read all fares/payments/receipts; owner/ADMIN-only reads pending.</li>
+  <li><b>No refund / cancellation / update APIs</b> for payments; simulator only — no real payment gateway.</li>
+  <li><b>Pending integration:</b> <span class="mono">GET /fares/ride/{rideId}</span> has no consumer yet; no Driver &amp; Vehicle interaction exists (or is required).</li>
+  <li><b>Deployment pending:</b> no containerisation, hosted environment or production secret management; no CD pipeline (CI tests only).</li>
+  <li>No rate limiting or service-to-service mTLS; inter-service trust relies on the shared JWT secret and token propagation.</li>
+</ul>
+
+<!-- ============================ 17 ============================ -->
+<h2>17. My Individual Contribution</h2>
+<ul class="tight">
+  <li><b>Architecture:</b> designed and implemented the complete fare-payment microservice (layering, three collections, configuration) as its assigned owner.</li>
+  <li><b>Backend features:</b> fare estimation (LKR 300 + 120/km, HALF_UP), one-shot finalization with distance precedence, payment lifecycle with the CARD &gt; LKR 50,000 decline, automatic receipts, 11 read endpoints (12 operations total).</li>
+  <li><b>Database:</b> MongoDB migration and document/repository design for fares, payments and receipts.</li>
+  <li><b>Security:</b> HS256 resource-server config, fail-fast secret handling, role-claim mapping, per-endpoint RBAC, uniform 401/403 bodies.</li>
+  <li><b>Integration:</b> REST client to Ride Management with bearer-token propagation and fail-open fallback; JWT contract alignment with Account Service (<span class="mono">ff2798e</span>) and unified <span class="mono">JWT_SECRET</span> (<span class="mono">425c8d0</span>).</li>
+  <li><b>Testing:</b> 33 unit tests (0 failures); joint end-to-end evidence run (20/20); Postman Fare &amp; Payment folder verified by Newman (96/96 assertions overall).</li>
+  <li><b>Documentation:</b> service README, OpenAPI export, Swagger annotations, evidence files under <span class="mono">docs/evidence</span>.</li>
+  <li><b>Git:</b> 20+ commits on <span class="mono">fare-payment-service</span>; four PRs (#1, #7, #12, #13) merged into <span class="mono">develop</span>.</li>
+</ul>
+
+<!-- ============================ 18 ============================ -->
+<h2>18. Conclusion</h2>
+<p>The Fare &amp; Payment Service provides RideLink's complete pricing and simulated-payment side: estimation,
+confirmation against the completed ride's real distance, a rule-driven payment lifecycle with automatic receipts, one
+uniform error contract and JWT role security — verified by 33 passing unit tests, a green CI job, and the shared
+Postman/Newman end-to-end runs. It is ready for group submission in its current local (development) form. Pending work:
+ownership checks on payment, stricter read authorisation, an active consumer for the fare-listing compatibility endpoint,
+and a real deployment/CD pipeline; the distance lookup depends on Ride Management Service being reachable, with a
+documented, logged fallback when it is not.</p>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+  (async () => {
+    try {
+      if (typeof mermaid === "undefined") {
+        throw new Error("mermaid library failed to load (no network?)");
+      }
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: "neutral",
+        securityLevel: "loose",
+        themeVariables: { fontFamily: "Georgia, serif", fontSize: "12px", primaryColor: "#ececec", primaryBorderColor: "#555", lineColor: "#444" },
+        flowchart: { htmlLabels: true, curve: "basis" },
+      });
+      await mermaid.run({ querySelector: ".mermaid" });
+      document.title = "RENDERED";
+    } catch (e) {
+      document.title = "RENDER_ERROR " + e.message;
+      console.error(e);
+    }
+  })();
+</script>
+
+</body>
+</html>

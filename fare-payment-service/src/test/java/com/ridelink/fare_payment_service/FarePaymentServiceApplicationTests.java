@@ -16,13 +16,13 @@ class FarePaymentServiceApplicationTests {
 	 * {@code mvn test} (and the CI pipeline) pass WITHOUT any environment
 	 * variable being set and WITHOUT committing a secret to the repository
 	 * (brief 6.3). The running application still requires the real
-	 * RIDELINK_JWT_SECRET environment variable at startup (fail-fast).
+	 * JWT_SECRET environment variable at startup (fail-fast).
 	 */
 	@DynamicPropertySource
 	static void jwtSecret(DynamicPropertyRegistry registry) {
 		byte[] key = new byte[32];
 		new SecureRandom().nextBytes(key);
-		registry.add("RIDELINK_JWT_SECRET", () -> Base64.getEncoder().encodeToString(key));
+		registry.add("JWT_SECRET", () -> Base64.getEncoder().encodeToString(key));
 		// Never auto-open the Swagger browser tab from the test suite / CI.
 		registry.add("ridelink.swagger.auto-open", () -> "false");
 	}

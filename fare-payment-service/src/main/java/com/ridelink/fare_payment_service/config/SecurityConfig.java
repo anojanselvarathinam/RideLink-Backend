@@ -33,7 +33,7 @@ import java.util.List;
  * claim (our documented contract, also produced by the e2e harness) is
  * accepted as well - see jwtAuthenticationConverter.
  * The signing secret is read ONLY from the environment variable
- * RIDELINK_JWT_SECRET and is never stored in the repository (brief 6.3).
+ * JWT_SECRET and is never stored in the repository (brief 6.3).
  * The service fails fast at startup without it. A Base64 value is decoded to
  * its raw bytes first - the same derivation account-service applies to its
  * JWT_SECRET - so the SAME configured secret yields the SAME signing key in
@@ -87,11 +87,11 @@ public class SecurityConfig {
 	 *         placeholder) or the derived key is shorter than 32 bytes
 	 */
 	@Bean
-	JwtDecoder jwtDecoder(@Value("${RIDELINK_JWT_SECRET}") String secret) {
+	JwtDecoder jwtDecoder(@Value("${JWT_SECRET}") String secret) {
 		byte[] key = decodeKey(secret);
 		if (key.length < 32) {
 			throw new IllegalStateException(
-				"RIDELINK_JWT_SECRET must resolve to at least 32 bytes for HS256 (got " + key.length + ")");
+				"JWT_SECRET must resolve to at least 32 bytes for HS256 (got " + key.length + ")");
 		}
 		return NimbusJwtDecoder.withSecretKey(new SecretKeySpec(key, "HmacSHA256")).build();
 	}

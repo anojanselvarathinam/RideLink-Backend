@@ -1,0 +1,2024 @@
+{
+  "info": {
+    "_postman_id": "e2309a72-6a75-4116-8e65-df253bfc7d9a",
+    "name": "RideLink",
+    "description": "RideLink - four microservices (account, ride-management, fare-payment, driver-vehicle).\n\nSETUP\n1. Start MongoDB (localhost:27017).\n2. Start the services with JWT_SECRET set (see docs/evidence/README-runs.md):\n   fare-payment 8080, account 8081, ride-management 8082, driver-vehicle 8083.\n   account-service additionally needs ADMIN_USERNAME / ADMIN_PASSWORD (seeds the demo admin).\n3. Import this collection AND the RideLink Local environment, then select the environment.\n\nRUN ORDER\n  Account (creates accounts + tokens) -> Ride Management -> Fare & Payment -> Driver & Vehicle\nEach folder's Happy Path runs top-to-bottom; Negative Scenarios are repeatable independently.\n\nNo secrets are stored in this collection - tokens are obtained at runtime by the login requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Account",
+      "description": "Account Service (http://localhost:8081) - registration, login and the JWT tokens used by every other folder.\n\n**Run this folder FIRST.** It creates fresh passenger/driver accounts on every run (timestamped emails), stores the tokens in the environment, and optionally logs in the seeded demo admin (`admin` / `Admin123!`).\n\nRequires: MongoDB + account-service (startup env: JWT_SECRET, ADMIN_USERNAME, ADMIN_PASSWORD).",
+      "item": [
+        {
+          "name": "Happy Path",
+          "description": "Creates both accounts and obtains the bearer tokens used by Ride, Fare and Driver folders.",
+          "item": [
+            {
+              "name": "Register Passenger",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{accountBaseUrl}}/api/accounts/register",
+                  "host": [
+                    "{{accountBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "accounts",
+                    "register"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Passenger One\",\n  \"email\": \"{{passengerEmail}}\",\n  \"password\": \"Passenger123!\",\n  \"phoneNumber\": \"0771234567\",\n  \"role\": \"PASSENGER\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"passengerEmail\", \"passenger\" + Date.now() + \"@ridelink.test\");"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 201\", function () { pm.response.to.have.status(201); });",
+                      "const body = pm.response.json();",
+                      "pm.test(\"role is PASSENGER\", function () { pm.expect(body.role).to.eql(\"PASSENGER\"); });",
+                      "pm.test(\"status is ACTIVE\", function () { pm.expect(body.status).to.eql(\"ACTIVE\"); });",
+                      "pm.test(\"account id returned\", function () { pm.expect(body.id).to.be.a(\"string\").and.not.empty; });",
+                      "pm.environment.set(\"passengerId\", body.id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Register Driver",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{accountBaseUrl}}/api/accounts/register",
+                  "host": [
+                    "{{accountBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "accounts",
+                    "register"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Driver One\",\n  \"email\": \"{{driverEmail}}\",\n  \"password\": \"Driver123!\",\n  \"phoneNumber\": \"0779876543\",\n  \"role\": \"DRIVER\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"driverEmail\", \"driver\" + Date.now() + \"@ridelink.test\");"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 201\", function () { pm.response.to.have.status(201); });",
+                      "const body = pm.response.json();",
+                      "pm.test(\"role is DRIVER\", function () { pm.expect(body.role).to.eql(\"DRIVER\"); });",
+                      "pm.test(\"status is ACTIVE\", function () { pm.expect(body.status).to.eql(\"ACTIVE\"); });",
+                      "pm.test(\"account id returned\", function () { pm.expect(body.id).to.be.a(\"string\").and.not.empty; });",
+                      "pm.environment.set(\"driverId\", body.id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Login Passenger",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{accountBaseUrl}}/api/accounts/login",
+                  "host": [
+                    "{{accountBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "accounts",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"{{passengerEmail}}\",\n  \"password\": \"Passenger123!\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                      "const body = pm.response.json();",
+                      "pm.test(\"JWT token returned\", function () { pm.expect(body.token).to.be.a(\"string\").and.not.empty; });",
+                      "pm.test(\"accountId matches registered passenger\", function () { pm.expect(body.accountId).to.eql(pm.environment.get(\"passengerId\")); });",
+                      "pm.environment.set(\"passengerToken\", body.token);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Login Driver",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{accountBaseUrl}}/api/accounts/login",
+                  "host": [
+                    "{{accountBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "accounts",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"{{driverEmail}}\",\n  \"password\": \"Driver123!\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                      "const body = pm.response.json();",
+                      "pm.test(\"JWT token returned\", function () { pm.expect(body.token).to.be.a(\"string\").and.not.empty; });",
+                      "pm.environment.set(\"driverToken\", body.token);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Login Admin (seeded demo account)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{accountBaseUrl}}/api/accounts/login",
+                  "host": [
+                    "{{accountBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "accounts",
+                    "login"
+                  ]
+                },
+                "description": "Uses the admin seeded on first startup from ADMIN_USERNAME/ADMIN_PASSWORD (admin / Admin123!). Only needed for the admin-only requests (Delete Driver).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"admin\",\n  \"password\": \"Admin123!\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                      "const body = pm.response.json();",
+                      "pm.test(\"admin JWT token returned\", function () { pm.expect(body.token).to.be.a(\"string\").and.not.empty; });",
+                      "pm.environment.set(\"adminToken\", body.token);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Get My Profile",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{passengerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{accountBaseUrl}}/api/accounts/me",
+                  "host": [
+                    "{{accountBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "accounts",
+                    "me"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                      "const body = pm.response.json();",
+                      "pm.test(\"profile email matches\", function () { pm.expect(body.email).to.eql(pm.environment.get(\"passengerEmail\")); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Negative Scenarios",
+          "description": "Failures required by the brief: validation, authentication and authorization.",
+          "item": [
+            {
+              "name": "Register with disallowed role",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{accountBaseUrl}}/api/accounts/register",
+                  "host": [
+                    "{{accountBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "accounts",
+                    "register"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Sneaky Admin\",\n  \"email\": \"{{sneakyEmail}}\",\n  \"password\": \"Sneaky123!\",\n  \"phoneNumber\": \"0770000001\",\n  \"role\": \"ADMIN\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"sneakyEmail\", \"sneaky\" + Date.now() + \"@ridelink.test\");"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 400\", function () { pm.response.to.have.status(400); });",
+                      "pm.test(\"registration is limited to PASSENGER/DRIVER\", function () {",
+                      "  pm.expect(pm.response.json().error).to.include(\"Only PASSENGER or DRIVER\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Login with wrong password",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{accountBaseUrl}}/api/accounts/login",
+                  "host": [
+                    "{{accountBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "accounts",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"{{passengerEmail}}\",\n  \"password\": \"WrongPassword1!\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 401\", function () { pm.response.to.have.status(401); });",
+                      "pm.test(\"error body returned\", function () { pm.expect(pm.response.json().error).to.be.a(\"string\").and.not.empty; });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Admin list with passenger token",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{passengerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{accountBaseUrl}}/api/accounts/admin/users",
+                  "host": [
+                    "{{accountBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "accounts",
+                    "admin",
+                    "users"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 403\", function () { pm.response.to.have.status(403); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ride Management",
+      "item": [
+        {
+          "name": "Happy Path",
+          "description": "Run these requests in order for the standard create, assign, accept, start, complete, and fare compatibility flow. The cancel request is an alternate happy path and prepares its own cancellable ride.",
+          "item": [
+            {
+              "name": "Create Ride",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 201\", function () {",
+                      "  pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "const body = pm.response.json();",
+                      "",
+                      "pm.test(\"ride status is REQUESTED\", function () {",
+                      "  pm.expect(body.status).to.eql(\"REQUESTED\");",
+                      "});",
+                      "",
+                      "pm.test(\"driverId is null\", function () {",
+                      "  pm.expect(body.driverId).to.eql(null);",
+                      "});",
+                      "",
+                      "pm.test(\"ride id is returned\", function () {",
+                      "  pm.expect(body.id).to.be.a(\"string\").and.not.empty;",
+                      "});",
+                      "",
+                      "pm.environment.set(\"rideId\", body.id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{passengerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"passengerId\": \"P001\",\n  \"pickup\": {\n    \"placeName\": \"Colombo Fort\",\n    \"latitude\": 6.9344,\n    \"longitude\": 79.8428\n  },\n  \"destination\": {\n    \"placeName\": \"Bambalapitiya\",\n    \"latitude\": 6.8936,\n    \"longitude\": 79.8563\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{rideBaseUrl}}/api/rides",
+                  "host": [
+                    "{{rideBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "rides"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Ride By ID",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const body = pm.response.json();",
+                      "",
+                      "pm.test(\"returned ride matches environment rideId\", function () {",
+                      "  pm.expect(body.id).to.eql(pm.environment.get(\"rideId\"));",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{passengerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{rideBaseUrl}}/api/rides/{{rideId}}",
+                  "host": [
+                    "{{rideBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "rides",
+                    "{{rideId}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get All Rides",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"response is an array\", function () {",
+                      "  pm.expect(pm.response.json()).to.be.an(\"array\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{passengerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{rideBaseUrl}}/api/rides",
+                  "host": [
+                    "{{rideBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "rides"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Assign Driver",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const body = pm.response.json();",
+                      "",
+                      "pm.test(\"ride status is ASSIGNED\", function () {",
+                      "  pm.expect(body.status).to.eql(\"ASSIGNED\");",
+                      "});",
+                      "",
+                      "pm.test(\"driverId matches environment\", function () {",
+                      "  pm.expect(body.driverId).to.eql(pm.environment.get(\"driverId\"));",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{driverToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"driverId\": \"{{driverId}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{rideBaseUrl}}/api/rides/{{rideId}}/assign-driver",
+                  "host": [
+                    "{{rideBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "rides",
+                    "{{rideId}}",
+                    "assign-driver"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Accept Ride",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"ride status is ACCEPTED\", function () {",
+                      "  pm.expect(pm.response.json().status).to.eql(\"ACCEPTED\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{driverToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{rideBaseUrl}}/api/rides/{{rideId}}/accept",
+                  "host": [
+                    "{{rideBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "rides",
+                    "{{rideId}}",
+                    "accept"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Start Ride",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"ride status is IN_PROGRESS\", function () {",
+                      "  pm.expect(pm.response.json().status).to.eql(\"IN_PROGRESS\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{driverToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{rideBaseUrl}}/api/rides/{{rideId}}/start",
+                  "host": [
+                    "{{rideBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "rides",
+                    "{{rideId}}",
+                    "start"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Complete Ride",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const body = pm.response.json();",
+                      "",
+                      "pm.test(\"ride status is COMPLETED\", function () {",
+                      "  pm.expect(body.status).to.eql(\"COMPLETED\");",
+                      "});",
+                      "",
+                      "pm.test(\"actualDistance is returned\", function () {",
+                      "  pm.expect(body.actualDistance).to.eql(8.5);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{driverToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"actualDistance\": 8.5\n}"
+                },
+                "url": {
+                  "raw": "{{rideBaseUrl}}/api/rides/{{rideId}}/complete",
+                  "host": [
+                    "{{rideBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "rides",
+                    "{{rideId}}",
+                    "complete"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Fare Compatibility",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const body = pm.response.json();",
+                      "",
+                      "pm.test(\"ride status is COMPLETED\", function () {",
+                      "  pm.expect(body.status).to.eql(\"COMPLETED\");",
+                      "});",
+                      "",
+                      "pm.test(\"distanceKm maps completed actual distance\", function () {",
+                      "  pm.expect(body.distanceKm).to.eql(8.5);",
+                      "});",
+                      "",
+                      "pm.test(\"rideId matches environment rideId\", function () {",
+                      "  pm.expect(body.rideId).to.eql(pm.environment.get(\"rideId\"));",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{driverToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{rideBaseUrl}}/rides/{{rideId}}",
+                  "host": [
+                    "{{rideBaseUrl}}"
+                  ],
+                  "path": [
+                    "rides",
+                    "{{rideId}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Cancel Ride",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "const baseUrl = pm.environment.get(\"rideBaseUrl\");",
+                      "",
+                      "pm.sendRequest({",
+                      "  url: `${baseUrl}/api/rides`,",
+                      "  method: \"POST\",",
+                      "  header: { \"Content-Type\": \"application/json\", Authorization: \"Bearer \" + (pm.environment.get(\"passengerToken\") || \"\") },",
+                      "  body: {",
+                      "    mode: \"raw\",",
+                      "    raw: JSON.stringify({",
+                      "      passengerId: \"P-CANCEL\",",
+                      "      pickup: { placeName: \"Colombo Fort\", latitude: 6.9344, longitude: 79.8428 },",
+                      "      destination: { placeName: \"Bambalapitiya\", latitude: 6.8936, longitude: 79.8563 }",
+                      "    })",
+                      "  }",
+                      "}, function (err, res) {",
+                      "  if (err) { throw err; }",
+                      "  pm.environment.set(\"rideId\", res.json().id);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"ride status is CANCELLED\", function () {",
+                      "  pm.expect(pm.response.json().status).to.eql(\"CANCELLED\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{passengerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Passenger changed plans\"\n}"
+                },
+                "url": {
+                  "raw": "{{rideBaseUrl}}/api/rides/{{rideId}}/cancel",
+                  "host": [
+                    "{{rideBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "rides",
+                    "{{rideId}}",
+                    "cancel"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Negative Scenarios",
+          "description": "Repeatable negative checks. Requests that need a specific ride state prepare their own ride in a pre-request script.",
+          "item": [
+            {
+              "name": "Missing passengerId",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 400\", function () {",
+                      "  pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"validation error returned\", function () {",
+                      "  pm.expect(pm.response.json().error).to.eql(\"VALIDATION_ERROR\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{passengerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"pickup\": {\n    \"placeName\": \"Colombo Fort\",\n    \"latitude\": 6.9344,\n    \"longitude\": 79.8428\n  },\n  \"destination\": {\n    \"placeName\": \"Bambalapitiya\",\n    \"latitude\": 6.8936,\n    \"longitude\": 79.8563\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{rideBaseUrl}}/api/rides",
+                  "host": [
+                    "{{rideBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "rides"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Start REQUESTED ride",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "const baseUrl = pm.environment.get(\"rideBaseUrl\");",
+                      "",
+                      "pm.sendRequest({",
+                      "  url: `${baseUrl}/api/rides`,",
+                      "  method: \"POST\",",
+                      "  header: { \"Content-Type\": \"application/json\", Authorization: \"Bearer \" + (pm.environment.get(\"passengerToken\") || \"\") },",
+                      "  body: {",
+                      "    mode: \"raw\",",
+                      "    raw: JSON.stringify({",
+                      "      passengerId: \"P-NEG-START\",",
+                      "      pickup: { placeName: \"Colombo Fort\", latitude: 6.9344, longitude: 79.8428 },",
+                      "      destination: { placeName: \"Bambalapitiya\", latitude: 6.8936, longitude: 79.8563 }",
+                      "    })",
+                      "  }",
+                      "}, function (err, res) {",
+                      "  if (err) { throw err; }",
+                      "  pm.environment.set(\"rideId\", res.json().id);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 409\", function () {",
+                      "  pm.response.to.have.status(409);",
+                      "});",
+                      "",
+                      "pm.test(\"invalid ride state error returned\", function () {",
+                      "  pm.expect(pm.response.json().error).to.eql(\"INVALID_RIDE_STATE\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{driverToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{rideBaseUrl}}/api/rides/{{rideId}}/start",
+                  "host": [
+                    "{{rideBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "rides",
+                    "{{rideId}}",
+                    "start"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Missing ride ID",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 404\", function () {",
+                      "  pm.response.to.have.status(404);",
+                      "});",
+                      "",
+                      "pm.test(\"ride not found error returned\", function () {",
+                      "  pm.expect(pm.response.json().error).to.eql(\"RIDE_NOT_FOUND\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{passengerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{rideBaseUrl}}/api/rides/missing-ride-id",
+                  "host": [
+                    "{{rideBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "rides",
+                    "missing-ride-id"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Invalid cancellation state",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "const baseUrl = pm.environment.get(\"rideBaseUrl\");",
+                      "const driverId = pm.environment.get(\"driverId\") || \"D001\";",
+                      "",
+                      "pm.sendRequest({",
+                      "  url: `${baseUrl}/api/rides`,",
+                      "  method: \"POST\",",
+                      "  header: { \"Content-Type\": \"application/json\", Authorization: \"Bearer \" + (pm.environment.get(\"passengerToken\") || \"\") },",
+                      "  body: {",
+                      "    mode: \"raw\",",
+                      "    raw: JSON.stringify({",
+                      "      passengerId: \"P-NEG-CANCEL\",",
+                      "      pickup: { placeName: \"Colombo Fort\", latitude: 6.9344, longitude: 79.8428 },",
+                      "      destination: { placeName: \"Bambalapitiya\", latitude: 6.8936, longitude: 79.8563 }",
+                      "    })",
+                      "  }",
+                      "}, function (createErr, createRes) {",
+                      "  if (createErr) { throw createErr; }",
+                      "  const rideId = createRes.json().id;",
+                      "  pm.environment.set(\"rideId\", rideId);",
+                      "",
+                      "  pm.sendRequest({",
+                      "    url: `${baseUrl}/api/rides/${rideId}/assign-driver`,",
+                      "    method: \"PATCH\",",
+                      "    header: { \"Content-Type\": \"application/json\", Authorization: \"Bearer \" + (pm.environment.get(\"driverToken\") || \"\") },",
+                      "    body: { mode: \"raw\", raw: JSON.stringify({ driverId }) }",
+                      "  }, function (assignErr) {",
+                      "    if (assignErr) { throw assignErr; }",
+                      "",
+                      "    pm.sendRequest({",
+                      "      url: `${baseUrl}/api/rides/${rideId}/accept`,",
+                      "      method: \"PATCH\",",
+                      "      header: { Authorization: \"Bearer \" + (pm.environment.get(\"driverToken\") || \"\") }",
+                      "    }, function (acceptErr) {",
+                      "      if (acceptErr) { throw acceptErr; }",
+                      "",
+                      "      pm.sendRequest({",
+                      "        url: `${baseUrl}/api/rides/${rideId}/start`,",
+                      "        method: \"PATCH\",",
+                      "        header: { Authorization: \"Bearer \" + (pm.environment.get(\"driverToken\") || \"\") }",
+                      "      }, function (startErr) {",
+                      "        if (startErr) { throw startErr; }",
+                      "      });",
+                      "    });",
+                      "  });",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 409\", function () {",
+                      "  pm.response.to.have.status(409);",
+                      "});",
+                      "",
+                      "pm.test(\"invalid ride state error returned\", function () {",
+                      "  pm.expect(pm.response.json().error).to.eql(\"INVALID_RIDE_STATE\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{passengerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Too late to cancel\"\n}"
+                },
+                "url": {
+                  "raw": "{{rideBaseUrl}}/api/rides/{{rideId}}/cancel",
+                  "host": [
+                    "{{rideBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "rides",
+                    "{{rideId}}",
+                    "cancel"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Ride Management Service (http://localhost:8082) - ride lifecycle: create, assign, accept, start, complete, cancel + fare compatibility endpoint.\n\n**Requires the Account folder to run first** (passengerToken/driverToken/driverId). Every request now sends `Authorization: Bearer ...` because ride-management rejects anonymous calls with 401."
+    },
+    {
+      "name": "Fare & Payment",
+      "description": "Fare & Payment Service (http://localhost:8080) - estimate (LKR 300 + LKR 120 x km), finalize with the ACTUAL distance fetched from ride-management, simulated payment and receipt.\n\n**Requires the Account folder first** (tokens). The Happy Path prepares its own completed ride (8.5 km) in a pre-request script, so this folder is self-contained. Documented outcomes: 5.0 km -> LKR 900.00, actual 8.5 km -> LKR 1320.00.",
+      "item": [
+        {
+          "name": "Happy Path",
+          "description": "Estimate -> finalize (inter-service distance lookup) -> payment -> receipt.",
+          "item": [
+            {
+              "name": "Estimate Fare (5.0 km -> LKR 900.00)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{passengerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{fareBaseUrl}}/fares/estimate",
+                  "host": [
+                    "{{fareBaseUrl}}"
+                  ],
+                  "path": [
+                    "fares",
+                    "estimate"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rideId\": \"{{rideId}}\",\n  \"pickupLocation\": \"Colombo Fort\",\n  \"destinationLocation\": \"Bambalapitiya\",\n  \"distanceKm\": 5.0\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "const rideBase = pm.environment.get(\"rideBaseUrl\");",
+                      "const passenger = pm.environment.get(\"passengerToken\");",
+                      "const driver = pm.environment.get(\"driverToken\");",
+                      "if (!passenger || !driver) { throw new Error(\"Run the Account folder first: passengerToken/driverToken missing.\"); }",
+                      "",
+                      "pm.sendRequest({",
+                      "  url: rideBase + \"/api/rides\",",
+                      "  method: \"POST\",",
+                      "  header: { \"Content-Type\": \"application/json\", Authorization: \"Bearer \" + passenger },",
+                      "  body: {",
+                      "    mode: \"raw\",",
+                      "    raw: JSON.stringify({",
+                      "      passengerId: pm.environment.get(\"passengerId\") || \"P001\",",
+                      "      pickup: { placeName: \"Colombo Fort\", latitude: 6.9344, longitude: 79.8428 },",
+                      "      destination: { placeName: \"Bambalapitiya\", latitude: 6.8936, longitude: 79.8563 }",
+                      "    })",
+                      "  }",
+                      "}, function (err, res) {",
+                      "  if (err) { throw err; }",
+                      "  const rideId = res.json().id;",
+                      "  pm.environment.set(\"rideId\", rideId);",
+                      "  const auth = function (role) { return { Authorization: \"Bearer \" + (role === \"d\" ? driver : passenger) }; };",
+                      "",
+                      "  pm.sendRequest({ url: rideBase + \"/api/rides/\" + rideId + \"/assign-driver\", method: \"PATCH\",",
+                      "    header: Object.assign({ \"Content-Type\": \"application/json\" }, auth(\"d\")),",
+                      "    body: { mode: \"raw\", raw: JSON.stringify({ driverId: pm.environment.get(\"driverId\") }) }",
+                      "  }, function (e1) {",
+                      "    if (e1) { throw e1; }",
+                      "    pm.sendRequest({ url: rideBase + \"/api/rides/\" + rideId + \"/accept\", method: \"PATCH\", header: auth(\"d\") }, function (e2) {",
+                      "      if (e2) { throw e2; }",
+                      "      pm.sendRequest({ url: rideBase + \"/api/rides/\" + rideId + \"/start\", method: \"PATCH\", header: auth(\"d\") }, function (e3) {",
+                      "        if (e3) { throw e3; }",
+                      "        pm.sendRequest({ url: rideBase + \"/api/rides/\" + rideId + \"/complete\", method: \"PATCH\",",
+                      "          header: Object.assign({ \"Content-Type\": \"application/json\" }, auth(\"d\")),",
+                      "          body: { mode: \"raw\", raw: JSON.stringify({ actualDistance: 8.5 }) }",
+                      "        }, function (e4) {",
+                      "          if (e4) { throw e4; }",
+                      "        });",
+                      "      });",
+                      "    });",
+                      "  });",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 201\", function () { pm.response.to.have.status(201); });",
+                      "const body = pm.response.json();",
+                      "pm.test(\"amount is LKR 900.00\", function () { pm.expect(body.amount).to.eql(900); });",
+                      "pm.test(\"status is ESTIMATED\", function () { pm.expect(body.status).to.eql(\"ESTIMATED\"); });",
+                      "pm.test(\"distance comes from the request\", function () { pm.expect(body.distanceSource).to.eql(\"REQUEST\"); });",
+                      "pm.environment.set(\"fareId\", body.id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Finalize Fare (actual 8.5 km -> LKR 1320.00, inter-service)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{driverToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{fareBaseUrl}}/fares/{{fareId}}/finalize",
+                  "host": [
+                    "{{fareBaseUrl}}"
+                  ],
+                  "path": [
+                    "fares",
+                    "{{fareId}}",
+                    "finalize"
+                  ]
+                },
+                "description": "fare-payment calls ride-management GET /rides/{rideId} to obtain the completed ride's actual distance (token propagated)."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                      "const body = pm.response.json();",
+                      "pm.test(\"amount is LKR 1320.00\", function () { pm.expect(body.amount).to.eql(1320); });",
+                      "pm.test(\"status is CONFIRMED\", function () { pm.expect(body.status).to.eql(\"CONFIRMED\"); });",
+                      "pm.test(\"actual distance fetched from ride-management\", function () { pm.expect(body.distanceSource).to.eql(\"RIDE_MANAGEMENT\"); });",
+                      "pm.test(\"distanceKm is 8.5\", function () { pm.expect(body.distanceKm).to.eql(8.5); });",
+                      "pm.environment.set(\"finalAmount\", body.amount);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Pay with CASH",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{passengerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{fareBaseUrl}}/payments",
+                  "host": [
+                    "{{fareBaseUrl}}"
+                  ],
+                  "path": [
+                    "payments"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fareId\": \"{{fareId}}\",\n  \"amount\": {{finalAmount}},\n  \"method\": \"CASH\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 201\", function () { pm.response.to.have.status(201); });",
+                      "const body = pm.response.json();",
+                      "pm.test(\"payment status is COMPLETED\", function () { pm.expect(body.status).to.eql(\"COMPLETED\"); });",
+                      "pm.test(\"method is CASH\", function () { pm.expect(body.method).to.eql(\"CASH\"); });",
+                      "pm.environment.set(\"paymentId\", body.id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Get Receipt",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{passengerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{fareBaseUrl}}/receipts/payment/{{paymentId}}",
+                  "host": [
+                    "{{fareBaseUrl}}"
+                  ],
+                  "path": [
+                    "receipts",
+                    "payment",
+                    "{{paymentId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                      "const body = pm.response.json();",
+                      "pm.test(\"receipt references the payment\", function () { pm.expect(body.paymentId).to.eql(pm.environment.get(\"paymentId\")); });",
+                      "pm.test(\"details mention the amount\", function () { pm.expect(body.details).to.include(\"LKR\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Negative Scenarios",
+          "description": "Failures required by the brief: unauthenticated, validation, RBAC, CARD over limit, no receipt for a failed payment.",
+          "item": [
+            {
+              "name": "Estimate without token",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{fareBaseUrl}}/fares/estimate",
+                  "host": [
+                    "{{fareBaseUrl}}"
+                  ],
+                  "path": [
+                    "fares",
+                    "estimate"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rideId\": \"RIDE-ANON\",\n  \"pickupLocation\": \"Colombo Fort\",\n  \"destinationLocation\": \"Bambalapitiya\",\n  \"distanceKm\": 5.0\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 401\", function () { pm.response.to.have.status(401); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Estimate with invalid distance (-5 km)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{passengerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{fareBaseUrl}}/fares/estimate",
+                  "host": [
+                    "{{fareBaseUrl}}"
+                  ],
+                  "path": [
+                    "fares",
+                    "estimate"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rideId\": \"{{rideId}}\",\n  \"pickupLocation\": \"A\",\n  \"destinationLocation\": \"B\",\n  \"distanceKm\": -5\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 400\", function () { pm.response.to.have.status(400); });",
+                      "pm.test(\"validation message returned\", function () { pm.expect(pm.response.json().message || pm.response.json().error).to.exist; });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "PASSENGER tries to finalize (RBAC)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{passengerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{fareBaseUrl}}/fares/{{fareId}}/finalize",
+                  "host": [
+                    "{{fareBaseUrl}}"
+                  ],
+                  "path": [
+                    "fares",
+                    "{{fareId}}",
+                    "finalize"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 403\", function () { pm.response.to.have.status(403); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "CARD above LKR 50,000 declines",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{passengerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{fareBaseUrl}}/payments",
+                  "host": [
+                    "{{fareBaseUrl}}"
+                  ],
+                  "path": [
+                    "payments"
+                  ]
+                },
+                "description": "Prepares its own LKR 60,300 fare (300 + 120 x 500 km) with a synthetic ride id - finalize falls back to the estimate distance (fail-open).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fareId\": \"{{bigFareId}}\",\n  \"amount\": {{bigAmount}},\n  \"method\": \"CARD\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "const fareBase = pm.environment.get(\"fareBaseUrl\");",
+                      "const passenger = pm.environment.get(\"passengerToken\");",
+                      "const driver = pm.environment.get(\"driverToken\");",
+                      "if (!passenger || !driver) { throw new Error(\"Run the Account folder first: tokens missing.\"); }",
+                      "",
+                      "pm.sendRequest({",
+                      "  url: fareBase + \"/fares/estimate\",",
+                      "  method: \"POST\",",
+                      "  header: { \"Content-Type\": \"application/json\", Authorization: \"Bearer \" + passenger },",
+                      "  body: {",
+                      "    mode: \"raw\",",
+                      "    raw: JSON.stringify({",
+                      "      rideId: \"RIDE-NEG-CARD-\" + Date.now(),",
+                      "      pickupLocation: \"Jaffna\",",
+                      "      destinationLocation: \"Colombo\",",
+                      "      distanceKm: 500",
+                      "    })",
+                      "  }",
+                      "}, function (err, res) {",
+                      "  if (err) { throw err; }",
+                      "  const bigFareId = res.json().id;",
+                      "  pm.environment.set(\"bigFareId\", bigFareId);",
+                      "  pm.sendRequest({",
+                      "    url: fareBase + \"/fares/\" + bigFareId + \"/finalize\",",
+                      "    method: \"POST\",",
+                      "    header: { Authorization: \"Bearer \" + driver }",
+                      "  }, function (err2, res2) {",
+                      "    if (err2) { throw err2; }",
+                      "    pm.environment.set(\"bigAmount\", res2.json().amount);",
+                      "  });",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 201\", function () { pm.response.to.have.status(201); });",
+                      "const body = pm.response.json();",
+                      "pm.test(\"payment status is FAILED\", function () { pm.expect(body.status).to.eql(\"FAILED\"); });",
+                      "pm.environment.set(\"failedPaymentId\", body.id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "No receipt for FAILED payment",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{passengerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{fareBaseUrl}}/receipts/payment/{{failedPaymentId}}",
+                  "host": [
+                    "{{fareBaseUrl}}"
+                  ],
+                  "path": [
+                    "receipts",
+                    "payment",
+                    "{{failedPaymentId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 404\", function () { pm.response.to.have.status(404); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Driver & Vehicle",
+      "description": "Driver & Vehicle Service (http://localhost:8083) - driver profiles with vehicle data, availability and live location.\n\n**Requires the Account folder first** (driverToken for create/update, adminToken for delete). Driver 201/2xx writes need the DRIVER role; DELETE needs ADMIN.",
+      "item": [
+        {
+          "name": "Happy Path",
+          "description": "Create -> read -> availability -> location -> available search -> admin delete.",
+          "item": [
+            {
+              "name": "Create Driver",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{driverToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{driverBaseUrl}}/api/drivers",
+                  "host": [
+                    "{{driverBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drivers"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": 24100135,\n  \"vehicleNumber\": \"{{vehicleNumber}}\",\n  \"vehicleType\": \"CAR\",\n  \"serviceArea\": \"Colombo\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"vehicleNumber\", \"CBA-\" + String(Date.now()).slice(-6));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 201\", function () { pm.response.to.have.status(201); });",
+                      "const body = pm.response.json();",
+                      "pm.test(\"vehicle number stored\", function () { pm.expect(body.vehicleNumber).to.eql(pm.environment.get(\"vehicleNumber\")); });",
+                      "pm.test(\"vehicle type is CAR\", function () { pm.expect(body.vehicleType).to.eql(\"CAR\"); });",
+                      "pm.environment.set(\"driverProfileId\", body.id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Get Driver By ID",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{driverToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{driverBaseUrl}}/api/drivers/{{driverProfileId}}",
+                  "host": [
+                    "{{driverBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drivers",
+                    "{{driverProfileId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"id matches\", function () { pm.expect(pm.response.json().id).to.eql(pm.environment.get(\"driverProfileId\")); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Get All Drivers",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{driverToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{driverBaseUrl}}/api/drivers",
+                  "host": [
+                    "{{driverBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drivers"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"response is an array\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Set Availability ONLINE",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{driverToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{driverBaseUrl}}/api/drivers/{{driverProfileId}}/availability?status=ONLINE",
+                  "host": [
+                    "{{driverBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drivers",
+                    "{{driverProfileId}}",
+                    "availability?status=ONLINE"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"availability is ONLINE\", function () { pm.expect(pm.response.json().availabilityStatus).to.eql(\"ONLINE\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Update Location",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{driverToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{driverBaseUrl}}/api/drivers/{{driverProfileId}}/location",
+                  "host": [
+                    "{{driverBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drivers",
+                    "{{driverProfileId}}",
+                    "location"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"currentLat\": 6.9344,\n  \"currentLng\": 79.8428\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"latitude stored\", function () { pm.expect(pm.response.json().currentLat).to.eql(6.9344); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Available drivers in Colombo",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{driverToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{driverBaseUrl}}/api/drivers/available?serviceArea=Colombo",
+                  "host": [
+                    "{{driverBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drivers",
+                    "available?serviceArea=Colombo"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 200\", function () { pm.response.to.have.status(200); });",
+                      "const body = pm.response.json();",
+                      "pm.test(\"response is an array\", function () { pm.expect(body).to.be.an(\"array\"); });",
+                      "pm.test(\"contains this driver\", function () {",
+                      "  pm.expect(body.map(function (d) { return d.id; })).to.include(pm.environment.get(\"driverProfileId\"));",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Delete Driver (ADMIN)",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{driverBaseUrl}}/api/drivers/{{driverProfileId}}",
+                  "host": [
+                    "{{driverBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drivers",
+                    "{{driverProfileId}}"
+                  ]
+                },
+                "description": "Runs last. Needs adminToken from Account / Login Admin."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 204\", function () { pm.response.to.have.status(204); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Negative Scenarios",
+          "description": "Validation, not-found and RBAC failures.",
+          "item": [
+            {
+              "name": "Create without vehicleNumber",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{driverToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{driverBaseUrl}}/api/drivers",
+                  "host": [
+                    "{{driverBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drivers"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": 24100135,\n  \"vehicleType\": \"CAR\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 400\", function () { pm.response.to.have.status(400); });",
+                      "pm.test(\"vehicleNumber validation error\", function () {",
+                      "  pm.expect(pm.response.json().vehicleNumber).to.include(\"required\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Get missing driver",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{driverToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{driverBaseUrl}}/api/drivers/does-not-exist",
+                  "host": [
+                    "{{driverBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drivers",
+                    "does-not-exist"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 404\", function () { pm.response.to.have.status(404); });",
+                      "pm.test(\"status field is 404\", function () { pm.expect(pm.response.json().status).to.eql(404); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Delete with DRIVER token (RBAC)",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{driverToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{driverBaseUrl}}/api/drivers/{{driverProfileId}}",
+                  "host": [
+                    "{{driverBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drivers",
+                    "{{driverProfileId}}"
+                  ]
+                },
+                "description": "DELETE is ADMIN-only; this must fail without removing the driver (the happy-path delete still works afterwards)."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"status is 403\", function () { pm.response.to.have.status(403); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [],
+  "variable": []
+}

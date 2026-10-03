@@ -1,0 +1,58 @@
+# CI pipeline for RideLink (brief section 6: automated unit tests).
+#
+# Runs the full unit-test suite of every microservice on each push to
+# develop/main and on every pull request, using a throwaway MongoDB so the
+# test run needs NO environment variables and NO committed secrets - each
+# Spring test context generates its own random JWT_SECRET at startup
+# (@DynamicPropertySource in each *ApplicationTests).
+#
+# Matrix over the four services (no root pom), one MongoDB per job.
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Tests / ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      # Run every service even if one fails, so a single red job never hides
+      # the results of the others (useful evidence for the report).
+      fail-fast: false
+      matrix:
+        service:
+          - account-service
+          - driver-vehicle-service
+          - fare-payment-service
+          - ride-management-service
+
+    services:
+      mongodb:
+        image: mongo:8
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21 (Temurin) with Maven cache
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run unit tests - ${{ matrix.service }}
+        run: mvn -B -ntp -f "${{ matrix.service }}/pom.xml" test

@@ -1,0 +1,268 @@
+﻿Newman (Postman CLI) run - 2026-09-29 21:00
+Collection: postman/RideLink.postman_collection.json (4 folders, 41 requests)
+Services: fare 8080, account 8081, ride 8082, driver 8083
+Exit code: 0 (0 = all assertions passed)
+
+newman
+
+RideLink
+
+Γûí Account / Happy Path
+Γöö Register Passenger
+  POST http://localhost:8081/api/accounts/register [201 Created, 510B, 294ms]
+  ΓêÜ  status is 201
+  ΓêÜ  role is PASSENGER
+  ΓêÜ  status is ACTIVE
+  ΓêÜ  account id returned
+
+Γöö Register Driver
+  POST http://localhost:8081/api/accounts/register [201 Created, 501B, 241ms]
+  ΓêÜ  status is 201
+  ΓêÜ  role is DRIVER
+  ΓêÜ  status is ACTIVE
+  ΓêÜ  account id returned
+
+Γöö Login Passenger
+  POST http://localhost:8081/api/accounts/login [200 OK, 766B, 256ms]
+  ΓêÜ  status is 200
+  ΓêÜ  JWT token returned
+  ΓêÜ  accountId matches registered passenger
+
+Γöö Login Driver
+  POST http://localhost:8081/api/accounts/login [200 OK, 749B, 256ms]
+  ΓêÜ  status is 200
+  ΓêÜ  JWT token returned
+
+Γöö Login Admin (seeded demo account)
+  POST http://localhost:8081/api/accounts/login [200 OK, 722B, 261ms]
+  ΓêÜ  status is 200
+  ΓêÜ  admin JWT token returned
+
+Γöö Get My Profile
+  GET http://localhost:8081/api/accounts/me [200 OK, 505B, 17ms]
+  ΓêÜ  status is 200
+  ΓêÜ  profile email matches
+
+Γûí Account / Negative Scenarios
+Γöö Register with disallowed role
+  POST http://localhost:8081/api/accounts/register [400 Bad Request, 374B, 12ms]
+  ΓêÜ  status is 400
+  ΓêÜ  registration is limited to PASSENGER/DRIVER
+
+Γöö Login with wrong password
+  POST http://localhost:8081/api/accounts/login [401 Unauthorized, 392B, 270ms]
+  ΓêÜ  status is 401
+  ΓêÜ  error body returned
+
+Γöö Admin list with passenger token
+  GET http://localhost:8081/api/accounts/admin/users [403 Forbidden, 449B, 18ms]
+  ΓêÜ  status is 403
+
+Γûí Ride Management / Happy Path
+Γöö Create Ride
+  POST http://localhost:8082/api/rides [201 Created, 949B, 22ms]
+  ΓêÜ  status is 201
+  ΓêÜ  ride status is REQUESTED
+  ΓêÜ  driverId is null
+  ΓêÜ  ride id is returned
+
+Γöö Get Ride By ID
+  GET http://localhost:8082/api/rides/6abbd980f265d255ad727945 [200 OK, 879B, 13ms]
+  ΓêÜ  status is 200
+  ΓêÜ  returned ride matches environment rideId
+
+Γöö Get All Rides
+  GET http://localhost:8082/api/rides [200 OK, 7.11kB, 20ms]
+  ΓêÜ  status is 200
+  ΓêÜ  response is an array
+
+Γöö Assign Driver
+  PATCH http://localhost:8082/api/rides/6abbd980f265d255ad727945/assign-driver [200 OK, 934B, 14ms]
+  ΓêÜ  status is 200
+  ΓêÜ  ride status is ASSIGNED
+  ΓêÜ  driverId matches environment
+
+Γöö Accept Ride
+  PATCH http://localhost:8082/api/rides/6abbd980f265d255ad727945/accept [200 OK, 956B, 15ms]
+  ΓêÜ  status is 200
+  ΓêÜ  ride status is ACCEPTED
+
+Γöö Start Ride
+  PATCH http://localhost:8082/api/rides/6abbd980f265d255ad727945/start [200 OK, 981B, 16ms]
+  ΓêÜ  status is 200
+  ΓêÜ  ride status is IN_PROGRESS
+
+Γöö Complete Ride
+  PATCH http://localhost:8082/api/rides/6abbd980f265d255ad727945/complete [200 OK, 1kB, 25ms]
+  ΓêÜ  status is 200
+  ΓêÜ  ride status is COMPLETED
+  ΓêÜ  actualDistance is returned
+
+Γöö Fare Compatibility
+  GET http://localhost:8082/rides/6abbd980f265d255ad727945 [200 OK, 409B, 12ms]
+  ΓêÜ  status is 200
+  ΓêÜ  ride status is COMPLETED
+  ΓêÜ  distanceKm maps completed actual distance
+  ΓêÜ  rideId matches environment rideId
+
+Γöö Cancel Ride
+  POST http://localhost:8082/api/rides [201 Created, 953B, 14ms]
+  PATCH http://localhost:8082/api/rides/6abbd980f265d255ad727946/cancel [200 OK, 938B, 17ms]
+  ΓêÜ  status is 200
+  ΓêÜ  ride status is CANCELLED
+
+Γûí Ride Management / Negative Scenarios
+Γöö Missing passengerId
+  POST http://localhost:8082/api/rides [400 Bad Request, 462B, 12ms]
+  ΓêÜ  status is 400
+  ΓêÜ  validation error returned
+
+Γöö Start REQUESTED ride
+  POST http://localhost:8082/api/rides [201 Created, 956B, 22ms]
+  PATCH http://localhost:8082/api/rides/6abbd981f265d255ad727947/start [409 Conflict, 552B, 15ms]
+  ΓêÜ  status is 409
+  ΓêÜ  invalid ride state error returned
+
+Γöö Missing ride ID
+  GET http://localhost:8082/api/rides/missing-ride-id [404 Not Found, 513B, 16ms]
+  ΓêÜ  status is 404
+  ΓêÜ  ride not found error returned
+
+Γöö Invalid cancellation state
+  POST http://localhost:8082/api/rides [201 Created, 957B, 19ms]
+  PATCH http://localhost:8082/api/rides/6abbd981f265d255ad727948/assign-driver [200 OK, 942B, 19ms]
+  PATCH http://localhost:8082/api/rides/6abbd981f265d255ad727948/accept [200 OK, 964B, 19ms]
+  PATCH http://localhost:8082/api/rides/6abbd981f265d255ad727948/start [200 OK, 989B, 17ms]
+  PATCH http://localhost:8082/api/rides/6abbd981f265d255ad727948/cancel [409 Conflict, 553B, 13ms]
+  ΓêÜ  status is 409
+  ΓêÜ  invalid ride state error returned
+
+Γûí Fare & Payment / Happy Path
+Γöö Estimate Fare (5.0 km -> LKR 900.00)
+  POST http://localhost:8082/api/rides [201 Created, 969B, 17ms]
+  PATCH http://localhost:8082/api/rides/6abbd981f265d255ad727949/assign-driver [200 OK, 954B, 18ms]
+  PATCH http://localhost:8082/api/rides/6abbd981f265d255ad727949/accept [200 OK, 976B, 21ms]
+  PATCH http://localhost:8082/api/rides/6abbd981f265d255ad727949/start [200 OK, 1kB, 16ms]
+  PATCH http://localhost:8082/api/rides/6abbd981f265d255ad727949/complete [200 OK, 1.02kB, 15ms]
+  POST http://localhost:8080/fares/estimate [201 Created, 559B, 20ms]
+  ΓêÜ  status is 201
+  ΓêÜ  amount is LKR 900.00
+  ΓêÜ  status is ESTIMATED
+  ΓêÜ  distance comes from the request
+
+Γöö Finalize Fare (actual 8.5 km -> LKR 1320.00, inter-service)
+  POST http://localhost:8080/fares/6abbd9818d2bdd0b4b8ff0a4/finalize [200 OK, 563B, 38ms]
+  ΓêÜ  status is 200
+  ΓêÜ  amount is LKR 1320.00
+  ΓêÜ  status is CONFIRMED
+  ΓêÜ  actual distance fetched from ride-management
+  ΓêÜ  distanceKm is 8.5
+
+Γöö Pay with CASH
+  POST http://localhost:8080/payments [201 Created, 459B, 21ms]
+  ΓêÜ  status is 201
+  ΓêÜ  payment status is COMPLETED
+  ΓêÜ  method is CASH
+
+Γöö Get Receipt
+  GET http://localhost:8080/receipts/payment/6abbd9828d2bdd0b4b8ff0a5 [200 OK, 545B, 14ms]
+  ΓêÜ  status is 200
+  ΓêÜ  receipt references the payment
+  ΓêÜ  details mention the amount
+
+Γûí Fare & Payment / Negative Scenarios
+Γöö Estimate without token
+  POST http://localhost:8080/fares/estimate [401 Unauthorized, 574B, 8ms]
+  ΓêÜ  status is 401
+
+Γöö Estimate with invalid distance (-5 km)
+  POST http://localhost:8080/fares/estimate [400 Bad Request, 498B, 11ms]
+  ΓêÜ  status is 400
+  ΓêÜ  validation message returned
+
+Γöö PASSENGER tries to finalize (RBAC)
+  POST http://localhost:8080/fares/6abbd9818d2bdd0b4b8ff0a4/finalize [403 Forbidden, 577B, 11ms]
+  ΓêÜ  status is 403
+
+Γöö CARD above LKR 50,000 declines
+  POST http://localhost:8080/fares/estimate [201 Created, 554B, 14ms]
+  POST http://localhost:8080/fares/6abbd9828d2bdd0b4b8ff0a7/finalize [200 OK, 550B, 31ms]
+  POST http://localhost:8080/payments [201 Created, 457B, 17ms]
+  ΓêÜ  status is 201
+  ΓêÜ  payment status is FAILED
+
+Γöö No receipt for FAILED payment
+  GET http://localhost:8080/receipts/payment/6abbd9828d2bdd0b4b8ff0a8 [404 Not Found, 533B, 15ms]
+  ΓêÜ  status is 404
+
+Γûí Driver & Vehicle / Happy Path
+Γöö Create Driver
+  POST http://localhost:8083/api/drivers [201 Created, 530B, 17ms]
+  ΓêÜ  status is 201
+  ΓêÜ  vehicle number stored
+  ΓêÜ  vehicle type is CAR
+
+Γöö Get Driver By ID
+  GET http://localhost:8083/api/drivers/6abbd9823451c57c542e8ceb [200 OK, 525B, 14ms]
+  ΓêÜ  status is 200
+  ΓêÜ  id matches
+
+Γöö Get All Drivers
+  GET http://localhost:8083/api/drivers [200 OK, 527B, 14ms]
+  ΓêÜ  status is 200
+  ΓêÜ  response is an array
+
+Γöö Set Availability ONLINE
+  PATCH http://localhost:8083/api/drivers/6abbd9823451c57c542e8ceb/availability?status=ONLINE [200 OK, 524B, 18ms]
+  ΓêÜ  status is 200
+  ΓêÜ  availability is ONLINE
+
+Γöö Update Location
+  PATCH http://localhost:8083/api/drivers/6abbd9823451c57c542e8ceb/location [200 OK, 529B, 24ms]
+  ΓêÜ  status is 200
+  ΓêÜ  latitude stored
+
+Γöö Available drivers in Colombo
+  GET http://localhost:8083/api/drivers/available?serviceArea=Colombo [200 OK, 531B, 17ms]
+  ΓêÜ  status is 200
+  ΓêÜ  response is an array
+  ΓêÜ  contains this driver
+
+Γöö Delete Driver (ADMIN)
+  DELETE http://localhost:8083/api/drivers/6abbd9823451c57c542e8ceb [204 No Content, 282B, 17ms]
+  ΓêÜ  status is 204
+
+Γûí Driver & Vehicle / Negative Scenarios
+Γöö Create without vehicleNumber
+  POST http://localhost:8083/api/drivers [400 Bad Request, 360B, 11ms]
+  ΓêÜ  status is 400
+  ΓêÜ  vehicleNumber validation error
+
+Γöö Get missing driver
+  GET http://localhost:8083/api/drivers/does-not-exist [404 Not Found, 470B, 18ms]
+  ΓêÜ  status is 404
+  ΓêÜ  status field is 404
+
+Γöö Delete with DRIVER token (RBAC)
+  DELETE http://localhost:8083/api/drivers/6abbd9823451c57c542e8ceb [403 Forbidden, 526B, 8ms]
+  ΓêÜ  status is 403
+
+ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ
+Γöé                         Γöé          executed Γöé           failed Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé              iterations Γöé                 1 Γöé                0 Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé                requests Γöé                54 Γöé                0 Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé            test-scripts Γöé                41 Γöé                0 Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé      prerequest-scripts Γöé                 9 Γöé                0 Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé              assertions Γöé                96 Γöé                0 Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé total run duration: 6.4s                                       Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé total data received: 24.19kB (approx)                          Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé average response time: 44ms [min: 8ms, max: 294ms, s.d.: 77ms] Γöé
+ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ

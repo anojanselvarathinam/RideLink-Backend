@@ -1,0 +1,635 @@
+﻿{
+    "openapi":  "3.1.0",
+    "info":  {
+                 "title":  "RideLink - Ride Management Service API",
+                 "description":  "Handles ride requests, driver assignment, ride lifecycle, cancellation, and ride retrieval.",
+                 "version":  "v1"
+             },
+    "servers":  [
+                    {
+                        "url":  "http://localhost:8082",
+                        "description":  "Generated server url"
+                    }
+                ],
+    "tags":  [
+                 {
+                     "name":  "Fare \u0026 Payment Compatibility",
+                     "description":  "Temporary interservice compatibility endpoints"
+                 },
+                 {
+                     "name":  "Ride Management",
+                     "description":  "Ride request, retrieval, assignment, lifecycle, and cancellation APIs"
+                 }
+             ],
+    "paths":  {
+                  "/api/rides":  {
+                                     "get":  {
+                                                 "tags":  [
+                                                              "Ride Management"
+                                                          ],
+                                                 "summary":  "List rides",
+                                                 "description":  "Retrieves rides, optionally filtered by passenger, driver, or status.",
+                                                 "operationId":  "getRides",
+                                                 "parameters":  [
+                                                                    {
+                                                                        "name":  "passengerId",
+                                                                        "in":  "query",
+                                                                        "description":  "Passenger ID filter",
+                                                                        "required":  false,
+                                                                        "schema":  {
+                                                                                       "type":  "string"
+                                                                                   }
+                                                                    },
+                                                                    {
+                                                                        "name":  "driverId",
+                                                                        "in":  "query",
+                                                                        "description":  "Driver ID filter",
+                                                                        "required":  false,
+                                                                        "schema":  {
+                                                                                       "type":  "string"
+                                                                                   }
+                                                                    },
+                                                                    {
+                                                                        "name":  "status",
+                                                                        "in":  "query",
+                                                                        "description":  "Ride status filter",
+                                                                        "required":  false,
+                                                                        "schema":  {
+                                                                                       "type":  "string",
+                                                                                       "enum":  [
+                                                                                                    "REQUESTED",
+                                                                                                    "ASSIGNED",
+                                                                                                    "ACCEPTED",
+                                                                                                    "IN_PROGRESS",
+                                                                                                    "COMPLETED",
+                                                                                                    "CANCELLED"
+                                                                                                ]
+                                                                                   }
+                                                                    }
+                                                                ],
+                                                 "responses":  {
+                                                                   "200":  {
+                                                                               "description":  "Rides retrieved",
+                                                                               "content":  {
+                                                                                               "*/*":  {
+                                                                                                           "schema":  {
+                                                                                                                          "type":  "array",
+                                                                                                                          "items":  {
+                                                                                                                                        "$ref":  "#/components/schemas/RideResponse"
+                                                                                                                                    }
+                                                                                                                      }
+                                                                                                       }
+                                                                                           }
+                                                                           },
+                                                                   "400":  {
+                                                                               "description":  "Invalid filter value"
+                                                                           }
+                                                               }
+                                             },
+                                     "post":  {
+                                                  "tags":  [
+                                                               "Ride Management"
+                                                           ],
+                                                  "summary":  "Create a ride request",
+                                                  "description":  "Creates a new ride request in REQUESTED status.",
+                                                  "operationId":  "createRide",
+                                                  "requestBody":  {
+                                                                      "description":  "Ride request details",
+                                                                      "content":  {
+                                                                                      "application/json":  {
+                                                                                                               "schema":  {
+                                                                                                                              "$ref":  "#/components/schemas/CreateRideRequest"
+                                                                                                                          }
+                                                                                                           }
+                                                                                  },
+                                                                      "required":  true
+                                                                  },
+                                                  "responses":  {
+                                                                    "201":  {
+                                                                                "description":  "Ride request created",
+                                                                                "content":  {
+                                                                                                "*/*":  {
+                                                                                                            "schema":  {
+                                                                                                                           "$ref":  "#/components/schemas/RideResponse"
+                                                                                                                       }
+                                                                                                        }
+                                                                                            }
+                                                                            },
+                                                                    "400":  {
+                                                                                "description":  "Invalid request body"
+                                                                            }
+                                                                }
+                                              }
+                                 },
+                  "/api/rides/{rideId}/start":  {
+                                                    "patch":  {
+                                                                  "tags":  [
+                                                                               "Ride Management"
+                                                                           ],
+                                                                  "summary":  "Start an accepted ride",
+                                                                  "description":  "Moves an accepted ride to IN_PROGRESS status.",
+                                                                  "operationId":  "startRide",
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "rideId",
+                                                                                         "in":  "path",
+                                                                                         "description":  "Ride ID",
+                                                                                         "required":  true,
+                                                                                         "schema":  {
+                                                                                                        "type":  "string"
+                                                                                                    }
+                                                                                     }
+                                                                                 ],
+                                                                  "responses":  {
+                                                                                    "200":  {
+                                                                                                "description":  "Ride started",
+                                                                                                "content":  {
+                                                                                                                "*/*":  {
+                                                                                                                            "schema":  {
+                                                                                                                                           "$ref":  "#/components/schemas/RideResponse"
+                                                                                                                                       }
+                                                                                                                        }
+                                                                                                            }
+                                                                                            },
+                                                                                    "404":  {
+                                                                                                "description":  "Ride not found"
+                                                                                            },
+                                                                                    "409":  {
+                                                                                                "description":  "Invalid ride state transition"
+                                                                                            }
+                                                                                }
+                                                              }
+                                                },
+                  "/api/rides/{rideId}/complete":  {
+                                                       "patch":  {
+                                                                     "tags":  [
+                                                                                  "Ride Management"
+                                                                              ],
+                                                                     "summary":  "Complete an in-progress ride",
+                                                                     "description":  "Completes an in-progress ride and stores the actual distance.",
+                                                                     "operationId":  "completeRide",
+                                                                     "parameters":  [
+                                                                                        {
+                                                                                            "name":  "rideId",
+                                                                                            "in":  "path",
+                                                                                            "description":  "Ride ID",
+                                                                                            "required":  true,
+                                                                                            "schema":  {
+                                                                                                           "type":  "string"
+                                                                                                       }
+                                                                                        }
+                                                                                    ],
+                                                                     "requestBody":  {
+                                                                                         "description":  "Completion details",
+                                                                                         "content":  {
+                                                                                                         "application/json":  {
+                                                                                                                                  "schema":  {
+                                                                                                                                                 "$ref":  "#/components/schemas/CompleteRideRequest"
+                                                                                                                                             }
+                                                                                                                              }
+                                                                                                     },
+                                                                                         "required":  true
+                                                                                     },
+                                                                     "responses":  {
+                                                                                       "200":  {
+                                                                                                   "description":  "Ride completed",
+                                                                                                   "content":  {
+                                                                                                                   "*/*":  {
+                                                                                                                               "schema":  {
+                                                                                                                                              "$ref":  "#/components/schemas/RideResponse"
+                                                                                                                                          }
+                                                                                                                           }
+                                                                                                               }
+                                                                                               },
+                                                                                       "400":  {
+                                                                                                   "description":  "Invalid request body"
+                                                                                               },
+                                                                                       "404":  {
+                                                                                                   "description":  "Ride not found"
+                                                                                               },
+                                                                                       "409":  {
+                                                                                                   "description":  "Invalid ride state transition"
+                                                                                               }
+                                                                                   }
+                                                                 }
+                                                   },
+                  "/api/rides/{rideId}/cancel":  {
+                                                     "patch":  {
+                                                                   "tags":  [
+                                                                                "Ride Management"
+                                                                            ],
+                                                                   "summary":  "Cancel a ride",
+                                                                   "description":  "Cancels a ride when the current lifecycle state allows cancellation.",
+                                                                   "operationId":  "cancelRide",
+                                                                   "parameters":  [
+                                                                                      {
+                                                                                          "name":  "rideId",
+                                                                                          "in":  "path",
+                                                                                          "description":  "Ride ID",
+                                                                                          "required":  true,
+                                                                                          "schema":  {
+                                                                                                         "type":  "string"
+                                                                                                     }
+                                                                                      }
+                                                                                  ],
+                                                                   "requestBody":  {
+                                                                                       "description":  "Cancellation reason",
+                                                                                       "content":  {
+                                                                                                       "application/json":  {
+                                                                                                                                "schema":  {
+                                                                                                                                               "$ref":  "#/components/schemas/CancelRideRequest"
+                                                                                                                                           }
+                                                                                                                            }
+                                                                                                   },
+                                                                                       "required":  true
+                                                                                   },
+                                                                   "responses":  {
+                                                                                     "200":  {
+                                                                                                 "description":  "Ride cancelled",
+                                                                                                 "content":  {
+                                                                                                                 "*/*":  {
+                                                                                                                             "schema":  {
+                                                                                                                                            "$ref":  "#/components/schemas/RideResponse"
+                                                                                                                                        }
+                                                                                                                         }
+                                                                                                             }
+                                                                                             },
+                                                                                     "400":  {
+                                                                                                 "description":  "Invalid request body"
+                                                                                             },
+                                                                                     "404":  {
+                                                                                                 "description":  "Ride not found"
+                                                                                             },
+                                                                                     "409":  {
+                                                                                                 "description":  "Invalid ride state transition"
+                                                                                             }
+                                                                                 }
+                                                               }
+                                                 },
+                  "/api/rides/{rideId}/assign-driver":  {
+                                                            "patch":  {
+                                                                          "tags":  [
+                                                                                       "Ride Management"
+                                                                                   ],
+                                                                          "summary":  "Assign a driver",
+                                                                          "description":  "Assigns a driver to a requested ride.",
+                                                                          "operationId":  "assignDriver",
+                                                                          "parameters":  [
+                                                                                             {
+                                                                                                 "name":  "rideId",
+                                                                                                 "in":  "path",
+                                                                                                 "description":  "Ride ID",
+                                                                                                 "required":  true,
+                                                                                                 "schema":  {
+                                                                                                                "type":  "string"
+                                                                                                            }
+                                                                                             }
+                                                                                         ],
+                                                                          "requestBody":  {
+                                                                                              "description":  "Driver assignment request",
+                                                                                              "content":  {
+                                                                                                              "application/json":  {
+                                                                                                                                       "schema":  {
+                                                                                                                                                      "$ref":  "#/components/schemas/AssignDriverRequest"
+                                                                                                                                                  }
+                                                                                                                                   }
+                                                                                                          },
+                                                                                              "required":  true
+                                                                                          },
+                                                                          "responses":  {
+                                                                                            "200":  {
+                                                                                                        "description":  "Driver assigned",
+                                                                                                        "content":  {
+                                                                                                                        "*/*":  {
+                                                                                                                                    "schema":  {
+                                                                                                                                                   "$ref":  "#/components/schemas/RideResponse"
+                                                                                                                                               }
+                                                                                                                                }
+                                                                                                                    }
+                                                                                                    },
+                                                                                            "400":  {
+                                                                                                        "description":  "Invalid request body"
+                                                                                                    },
+                                                                                            "404":  {
+                                                                                                        "description":  "Ride not found"
+                                                                                                    },
+                                                                                            "409":  {
+                                                                                                        "description":  "Invalid ride state transition"
+                                                                                                    }
+                                                                                        }
+                                                                      }
+                                                        },
+                  "/api/rides/{rideId}/accept":  {
+                                                     "patch":  {
+                                                                   "tags":  [
+                                                                                "Ride Management"
+                                                                            ],
+                                                                   "summary":  "Accept an assigned ride",
+                                                                   "description":  "Moves an assigned ride to ACCEPTED status.",
+                                                                   "operationId":  "acceptRide",
+                                                                   "parameters":  [
+                                                                                      {
+                                                                                          "name":  "rideId",
+                                                                                          "in":  "path",
+                                                                                          "description":  "Ride ID",
+                                                                                          "required":  true,
+                                                                                          "schema":  {
+                                                                                                         "type":  "string"
+                                                                                                     }
+                                                                                      }
+                                                                                  ],
+                                                                   "responses":  {
+                                                                                     "200":  {
+                                                                                                 "description":  "Ride accepted",
+                                                                                                 "content":  {
+                                                                                                                 "*/*":  {
+                                                                                                                             "schema":  {
+                                                                                                                                            "$ref":  "#/components/schemas/RideResponse"
+                                                                                                                                        }
+                                                                                                                         }
+                                                                                                             }
+                                                                                             },
+                                                                                     "404":  {
+                                                                                                 "description":  "Ride not found"
+                                                                                             },
+                                                                                     "409":  {
+                                                                                                 "description":  "Invalid ride state transition"
+                                                                                             }
+                                                                                 }
+                                                               }
+                                                 },
+                  "/rides/{rideId}":  {
+                                          "get":  {
+                                                      "tags":  [
+                                                                   "Fare \u0026 Payment Compatibility"
+                                                               ],
+                                                      "summary":  "Get ride projection for Fare \u0026 Payment Service",
+                                                      "description":  "Interservice compatibility endpoint that exposes only ride ID, status, and distance for fare finalization.",
+                                                      "operationId":  "getFareRideById",
+                                                      "parameters":  [
+                                                                         {
+                                                                             "name":  "rideId",
+                                                                             "in":  "path",
+                                                                             "description":  "Ride ID",
+                                                                             "required":  true,
+                                                                             "schema":  {
+                                                                                            "type":  "string"
+                                                                                        }
+                                                                         }
+                                                                     ],
+                                                      "responses":  {
+                                                                        "200":  {
+                                                                                    "description":  "Ride projection found",
+                                                                                    "content":  {
+                                                                                                    "*/*":  {
+                                                                                                                "schema":  {
+                                                                                                                               "$ref":  "#/components/schemas/FareRideResponse"
+                                                                                                                           }
+                                                                                                            }
+                                                                                                }
+                                                                                },
+                                                                        "404":  {
+                                                                                    "description":  "Ride not found"
+                                                                                }
+                                                                    }
+                                                  }
+                                      },
+                  "/api/rides/{rideId}":  {
+                                              "get":  {
+                                                          "tags":  [
+                                                                       "Ride Management"
+                                                                   ],
+                                                          "summary":  "Get a ride by ID",
+                                                          "description":  "Retrieves a single ride by its Ride Management identifier.",
+                                                          "operationId":  "getRideById",
+                                                          "parameters":  [
+                                                                             {
+                                                                                 "name":  "rideId",
+                                                                                 "in":  "path",
+                                                                                 "description":  "Ride ID",
+                                                                                 "required":  true,
+                                                                                 "schema":  {
+                                                                                                "type":  "string"
+                                                                                            }
+                                                                             }
+                                                                         ],
+                                                          "responses":  {
+                                                                            "200":  {
+                                                                                        "description":  "Ride found",
+                                                                                        "content":  {
+                                                                                                        "*/*":  {
+                                                                                                                    "schema":  {
+                                                                                                                                   "$ref":  "#/components/schemas/RideResponse"
+                                                                                                                               }
+                                                                                                                }
+                                                                                                    }
+                                                                                    },
+                                                                            "404":  {
+                                                                                        "description":  "Ride not found"
+                                                                                    }
+                                                                        }
+                                                      }
+                                          }
+              },
+    "components":  {
+                       "schemas":  {
+                                       "CreateRideRequest":  {
+                                                                 "type":  "object",
+                                                                 "properties":  {
+                                                                                    "passengerId":  {
+                                                                                                        "type":  "string",
+                                                                                                        "minLength":  1
+                                                                                                    },
+                                                                                    "pickup":  {
+                                                                                                   "$ref":  "#/components/schemas/LocationRequest"
+                                                                                               },
+                                                                                    "destination":  {
+                                                                                                        "$ref":  "#/components/schemas/LocationRequest"
+                                                                                                    }
+                                                                                },
+                                                                 "required":  [
+                                                                                  "destination",
+                                                                                  "passengerId",
+                                                                                  "pickup"
+                                                                              ]
+                                                             },
+                                       "LocationRequest":  {
+                                                               "type":  "object",
+                                                               "properties":  {
+                                                                                  "placeName":  {
+                                                                                                    "type":  "string",
+                                                                                                    "minLength":  1
+                                                                                                },
+                                                                                  "latitude":  {
+                                                                                                   "type":  "number",
+                                                                                                   "format":  "double",
+                                                                                                   "maximum":  90.0,
+                                                                                                   "minimum":  -90.0
+                                                                                               },
+                                                                                  "longitude":  {
+                                                                                                    "type":  "number",
+                                                                                                    "format":  "double",
+                                                                                                    "maximum":  180.0,
+                                                                                                    "minimum":  -180.0
+                                                                                                }
+                                                                              },
+                                                               "required":  [
+                                                                                "placeName"
+                                                                            ]
+                                                           },
+                                       "LocationResponse":  {
+                                                                "type":  "object",
+                                                                "properties":  {
+                                                                                   "placeName":  {
+                                                                                                     "type":  "string"
+                                                                                                 },
+                                                                                   "latitude":  {
+                                                                                                    "type":  "number",
+                                                                                                    "format":  "double"
+                                                                                                },
+                                                                                   "longitude":  {
+                                                                                                     "type":  "number",
+                                                                                                     "format":  "double"
+                                                                                                 }
+                                                                               }
+                                                            },
+                                       "RideResponse":  {
+                                                            "type":  "object",
+                                                            "properties":  {
+                                                                               "id":  {
+                                                                                          "type":  "string"
+                                                                                      },
+                                                                               "passengerId":  {
+                                                                                                   "type":  "string"
+                                                                                               },
+                                                                               "driverId":  {
+                                                                                                "type":  "string"
+                                                                                            },
+                                                                               "pickup":  {
+                                                                                              "$ref":  "#/components/schemas/LocationResponse"
+                                                                                          },
+                                                                               "destination":  {
+                                                                                                   "$ref":  "#/components/schemas/LocationResponse"
+                                                                                               },
+                                                                               "status":  {
+                                                                                              "type":  "string",
+                                                                                              "enum":  [
+                                                                                                           "REQUESTED",
+                                                                                                           "ASSIGNED",
+                                                                                                           "ACCEPTED",
+                                                                                                           "IN_PROGRESS",
+                                                                                                           "COMPLETED",
+                                                                                                           "CANCELLED"
+                                                                                                       ]
+                                                                                          },
+                                                                               "estimatedFare":  {
+                                                                                                     "type":  "number"
+                                                                                                 },
+                                                                               "finalFare":  {
+                                                                                                 "type":  "number"
+                                                                                             },
+                                                                               "actualDistance":  {
+                                                                                                      "type":  "number",
+                                                                                                      "format":  "double"
+                                                                                                  },
+                                                                               "cancellationReason":  {
+                                                                                                          "type":  "string"
+                                                                                                      },
+                                                                               "requestedAt":  {
+                                                                                                   "type":  "string",
+                                                                                                   "format":  "date-time"
+                                                                                               },
+                                                                               "assignedAt":  {
+                                                                                                  "type":  "string",
+                                                                                                  "format":  "date-time"
+                                                                                              },
+                                                                               "acceptedAt":  {
+                                                                                                  "type":  "string",
+                                                                                                  "format":  "date-time"
+                                                                                              },
+                                                                               "startedAt":  {
+                                                                                                 "type":  "string",
+                                                                                                 "format":  "date-time"
+                                                                                             },
+                                                                               "completedAt":  {
+                                                                                                   "type":  "string",
+                                                                                                   "format":  "date-time"
+                                                                                               },
+                                                                               "cancelledAt":  {
+                                                                                                   "type":  "string",
+                                                                                                   "format":  "date-time"
+                                                                                               },
+                                                                               "createdAt":  {
+                                                                                                 "type":  "string",
+                                                                                                 "format":  "date-time"
+                                                                                             },
+                                                                               "updatedAt":  {
+                                                                                                 "type":  "string",
+                                                                                                 "format":  "date-time"
+                                                                                             }
+                                                                           }
+                                                        },
+                                       "CompleteRideRequest":  {
+                                                                   "type":  "object",
+                                                                   "properties":  {
+                                                                                      "actualDistance":  {
+                                                                                                             "type":  "number",
+                                                                                                             "format":  "double",
+                                                                                                             "exclusiveMinimum":  0
+                                                                                                         }
+                                                                                  },
+                                                                   "required":  [
+                                                                                    "actualDistance"
+                                                                                ]
+                                                               },
+                                       "CancelRideRequest":  {
+                                                                 "type":  "object",
+                                                                 "properties":  {
+                                                                                    "reason":  {
+                                                                                                   "type":  "string",
+                                                                                                   "maxLength":  500,
+                                                                                                   "minLength":  0
+                                                                                               }
+                                                                                },
+                                                                 "required":  [
+                                                                                  "reason"
+                                                                              ]
+                                                             },
+                                       "AssignDriverRequest":  {
+                                                                   "type":  "object",
+                                                                   "properties":  {
+                                                                                      "driverId":  {
+                                                                                                       "type":  "string",
+                                                                                                       "minLength":  1
+                                                                                                   }
+                                                                                  },
+                                                                   "required":  [
+                                                                                    "driverId"
+                                                                                ]
+                                                               },
+                                       "FareRideResponse":  {
+                                                                "type":  "object",
+                                                                "properties":  {
+                                                                                   "rideId":  {
+                                                                                                  "type":  "string"
+                                                                                              },
+                                                                                   "status":  {
+                                                                                                  "type":  "string",
+                                                                                                  "enum":  [
+                                                                                                               "REQUESTED",
+                                                                                                               "ASSIGNED",
+                                                                                                               "ACCEPTED",
+                                                                                                               "IN_PROGRESS",
+                                                                                                               "COMPLETED",
+                                                                                                               "CANCELLED"
+                                                                                                           ]
+                                                                                              },
+                                                                                   "distanceKm":  {
+                                                                                                      "type":  "number",
+                                                                                                      "format":  "double"
+                                                                                                  }
+                                                                               }
+                                                            }
+                                   }
+                   }
+}

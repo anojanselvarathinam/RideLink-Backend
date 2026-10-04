@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="980" viewBox="0 0 1400 980" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="aBlack" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#111111"/>
+    </marker>
+    <marker id="aGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2E7D32"/>
+    </marker>
+    <marker id="aGrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9E9E9E"/>
+    </marker>
+  </defs>
+
+  <!-- ================= TITLE ================= -->
+  <text x="700" y="46" text-anchor="middle" font-family="Georgia, serif" font-size="30" font-weight="bold" fill="#14213D">RideLink Microservices Architecture</text>
+
+  <!-- ================= CLIENT / API TESTING ================= -->
+  <rect x="40" y="84" width="340" height="176" rx="10" fill="#EDE7F6" stroke="#7E57C2" stroke-width="1.6"/>
+  <text x="210" y="116" text-anchor="middle" font-size="16.5" font-weight="bold" fill="#14213D">Client / API Testing</text>
+  <text x="68" y="152" font-size="13.5" fill="#222">Passenger / Driver / Admin</text>
+  <text x="68" y="174" font-size="11.5" fill="#555">(Postman collection)</text>
+  <text x="68" y="206" font-size="13.5" fill="#222">Swagger UI (OpenAPI)</text>
+  <text x="68" y="234" font-size="13.5" fill="#222">curl / HTTP clients</text>
+
+  <!-- ================= ACCOUNT SERVICE ================= -->
+  <rect x="560" y="84" width="400" height="176" rx="10" fill="#DCEEFB" stroke="#1E88E5" stroke-width="1.6"/>
+  <text x="760" y="116" text-anchor="middle" font-size="16.5" font-weight="bold" fill="#14213D">Account Service — Port 8081</text>
+  <text x="586" y="150" font-size="13.5" fill="#222">•  User registration &amp; login</text>
+  <text x="586" y="176" font-size="13.5" fill="#222">•  JWT issuance (HS256, role claim)</text>
+  <text x="586" y="202" font-size="13.5" fill="#222">•  Roles: PASSENGER, DRIVER, ADMIN</text>
+  <text x="586" y="228" font-size="13.5" fill="#222">•  Demo admin seeded from env vars</text>
+
+  <!-- Account DB -->
+  <path d="M1030,112 A77.5,14 0 0 0 1185,112 L1185,200 A77.5,14 0 0 1 1030,200 Z" fill="#BBDEFB" stroke="#1565C0" stroke-width="1.6"/>
+  <ellipse cx="1107.5" cy="112" rx="77.5" ry="14" fill="#BBDEFB" stroke="#1565C0" stroke-width="1.6"/>
+  <text x="1107.5" y="158" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0D2B5B">MongoDB</text>
+  <text x="1107.5" y="178" text-anchor="middle" font-size="11.5" fill="#0D2B5B">ridelink_account_db</text>
+  <line x1="962" y1="170" x2="1028" y2="170" stroke="#111" stroke-width="2" marker-start="url(#aBlack)" marker-end="url(#aBlack)"/>
+
+  <!-- Client &lt;-&gt; Account flow -->
+  <line x1="382" y1="140" x2="556" y2="140" stroke="#111" stroke-width="2.2" marker-end="url(#aBlack)"/>
+  <text x="469" y="130" text-anchor="middle" font-size="12.5" fill="#111">1. Register / Login (REST)</text>
+  <line x1="556" y1="196" x2="382" y2="196" stroke="#111" stroke-width="2.2" marker-end="url(#aBlack)"/>
+  <text x="469" y="222" text-anchor="middle" font-size="12.5" fill="#111">2. JWT Token (HS256)</text>
+
+  <!-- ================= AUTH BAND ================= -->
+  <rect x="40" y="306" width="1340" height="64" rx="8" fill="#C8E6C9" stroke="#2E7D32" stroke-width="1.6"/>
+  <text x="710" y="334" text-anchor="middle" font-size="15" font-weight="bold" fill="#14331A">Authenticated Requests — Authorization: Bearer &lt;JWT&gt;</text>
+  <text x="710" y="357" text-anchor="middle" font-size="12" fill="#14331A">Each service validates the token locally (shared JWT_SECRET, RBAC) — no token-introspection call · 401 / 403 on failure</text>
+
+  <!-- Band -&gt; services arrows -->
+  <line x1="225" y1="372" x2="225" y2="404" stroke="#2E7D32" stroke-width="2.6" marker-end="url(#aGreen)"/>
+  <line x1="700" y1="372" x2="700" y2="404" stroke="#2E7D32" stroke-width="2.6" marker-end="url(#aGreen)"/>
+  <line x1="1195" y1="372" x2="1195" y2="404" stroke="#2E7D32" stroke-width="2.6" marker-end="url(#aGreen)"/>
+
+  <!-- ================= DRIVER &amp; VEHICLE SERVICE ================= -->
+  <rect x="40" y="410" width="370" height="250" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.6"/>
+  <text x="225" y="440" text-anchor="middle" font-size="16" font-weight="bold" fill="#14213D">Driver &amp; Vehicle Service</text>
+  <text x="225" y="461" text-anchor="middle" font-size="13" fill="#333">(Port 8083)</text>
+  <text x="64" y="495" font-size="12.8" fill="#222">•  Driver operational profile</text>
+  <text x="64" y="519" font-size="12.8" fill="#222">•  Vehicle details on driver profile</text>
+  <text x="64" y="543" font-size="12.8" fill="#222">•  Driver / vehicle availability</text>
+  <text x="64" y="567" font-size="12.8" fill="#222">•  RBAC-protected driver APIs</text>
+
+  <!-- ================= RIDE MANAGEMENT SERVICE ================= -->
+  <rect x="515" y="410" width="370" height="250" rx="10" fill="#FDECEC" stroke="#E53935" stroke-width="1.6"/>
+  <text x="700" y="440" text-anchor="middle" font-size="16" font-weight="bold" fill="#14213D">Ride Management Service</text>
+  <text x="700" y="461" text-anchor="middle" font-size="13" fill="#333">(Port 8082)</text>
+  <text x="539" y="495" font-size="12.8" fill="#222">•  Ride request creation</text>
+  <text x="539" y="519" font-size="12.8" fill="#222">•  Driver assignment (by driverId)</text>
+  <text x="539" y="543" font-size="12.8" fill="#222">•  State flow: accept → start → complete / cancel</text>
+  <text x="539" y="567" font-size="12.8" fill="#222">•  Compatibility: GET /rides/{rideId}</text>
+
+  <!-- ================= FARE &amp; PAYMENT SERVICE ================= -->
+  <rect x="1010" y="410" width="370" height="250" rx="10" fill="#FFF8E1" stroke="#F9A825" stroke-width="1.6"/>
+  <text x="1195" y="440" text-anchor="middle" font-size="16" font-weight="bold" fill="#14213D">Fare &amp; Payment Service</text>
+  <text x="1195" y="461" text-anchor="middle" font-size="13" fill="#333">(Port 8080)</text>
+  <text x="1034" y="495" font-size="12.8" fill="#222">•  Fare: LKR 300 + 120 × distanceKm</text>
+  <text x="1034" y="519" font-size="12.8" fill="#222">•  Finalize with actual ride distance</text>
+  <text x="1034" y="543" font-size="12.8" fill="#222">•  Payment: PENDING → COMPLETED | FAILED</text>
+  <text x="1034" y="567" font-size="12.8" fill="#222">•  CARD &gt; LKR 50,000 declines (simulated)</text>
+  <text x="1034" y="591" font-size="12.8" fill="#222">•  Automatic receipts</text>
+
+  <!-- ================= INTER-SERVICE ARROWS ================= -->
+  <!-- Fare -&gt; Ride: implemented REST call -->
+  <line x1="1006" y1="560" x2="891" y2="560" stroke="#111" stroke-width="2.4" marker-end="url(#aBlack)"/>
+  <rect x="886" y="514" width="124" height="38" fill="#FFFFFF" stroke="#111" stroke-width="0.8" rx="3"/>
+  <text x="948" y="530" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">GET /rides/{rideId}</text>
+  <text x="948" y="545" text-anchor="middle" font-size="10" fill="#111">actual distance (REST)</text>
+
+  <!-- Ride -&gt; Driver: pending -->
+  <line x1="511" y1="616" x2="416" y2="616" stroke="#9E9E9E" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#aGrey)"/>
+  <text x="464" y="638" text-anchor="middle" font-size="10.5" fill="#777">verify driver</text>
+  <text x="464" y="652" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#777">PENDING</text>
+
+  <!-- ================= SERVICE -&gt; DB ARROWS ================= -->
+  <line x1="225" y1="662" x2="225" y2="698" stroke="#111" stroke-width="2" marker-start="url(#aBlack)" marker-end="url(#aBlack)"/>
+  <line x1="700" y1="662" x2="700" y2="698" stroke="#111" stroke-width="2" marker-start="url(#aBlack)" marker-end="url(#aBlack)"/>
+  <line x1="1195" y1="662" x2="1195" y2="698" stroke="#111" stroke-width="2" marker-start="url(#aBlack)" marker-end="url(#aBlack)"/>
+
+  <!-- Driver DB -->
+  <path d="M145,700 A80,13 0 0 0 305,700 L305,787 A80,13 0 0 1 145,787 Z" fill="#C8E6C9" stroke="#2E7D32" stroke-width="1.6"/>
+  <ellipse cx="225" cy="700" rx="80" ry="13" fill="#C8E6C9" stroke="#2E7D32" stroke-width="1.6"/>
+  <text x="225" y="744" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#14331A">MongoDB</text>
+  <text x="225" y="764" text-anchor="middle" font-size="11.5" fill="#14331A">driver_db</text>
+
+  <!-- Ride DB -->
+  <path d="M620,700 A80,13 0 0 0 780,700 L780,787 A80,13 0 0 1 620,787 Z" fill="#FFCDD2" stroke="#C62828" stroke-width="1.6"/>
+  <ellipse cx="700" cy="700" rx="80" ry="13" fill="#FFCDD2" stroke="#C62828" stroke-width="1.6"/>
+  <text x="700" y="744" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#5C1010">MongoDB</text>
+  <text x="700" y="764" text-anchor="middle" font-size="11.5" fill="#5C1010">ridelink_ride_db</text>
+
+  <!-- Fare DB -->
+  <path d="M1115,700 A80,13 0 0 0 1275,700 L1275,787 A80,13 0 0 1 1115,787 Z" fill="#FFE0B2" stroke="#EF6C00" stroke-width="1.6"/>
+  <ellipse cx="1195" cy="700" rx="80" ry="13" fill="#FFE0B2" stroke="#EF6C00" stroke-width="1.6"/>
+  <text x="1195" y="744" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#4A2500">MongoDB</text>
+  <text x="1195" y="764" text-anchor="middle" font-size="10.5" fill="#4A2500">ridelink_fare_payment_db</text>
+
+  <!-- ================= LEGEND ================= -->
+  <rect x="40" y="830" width="640" height="130" rx="6" fill="#FAFAFA" stroke="#888888" stroke-width="1.2"/>
+  <text x="64" y="856" font-size="14" font-weight="bold" fill="#14213D">Legend</text>
+  <line x1="64" y1="884" x2="134" y2="884" stroke="#2E7D32" stroke-width="2.4" marker-end="url(#aGreen)"/>
+  <text x="146" y="888" font-size="11.5" fill="#222">Client request with JWT (REST)</text>
+  <line x1="64" y1="910" x2="134" y2="910" stroke="#111" stroke-width="2.4" marker-end="url(#aBlack)"/>
+  <text x="146" y="914" font-size="11.5" fill="#222">Implemented service-to-service REST call</text>
+  <line x1="64" y1="936" x2="134" y2="936" stroke="#9E9E9E" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#aGrey)"/>
+  <text x="146" y="940" font-size="11.5" fill="#222">Pending integration (not implemented)</text>
+  <path d="M430,874 A22,6 0 0 0 474,874 L474,898 A22,6 0 0 1 430,898 Z" fill="#BBDEFB" stroke="#1565C0" stroke-width="1.2"/>
+  <ellipse cx="452" cy="874" rx="22" ry="6" fill="#BBDEFB" stroke="#1565C0" stroke-width="1.2"/>
+  <text x="486" y="886" font-size="11.5" fill="#222">Independent MongoDB</text>
+  <text x="486" y="903" font-size="10.5" fill="#555">(each service owns its data)</text>
+
+  <!-- ================= KEY POINTS ================= -->
+  <rect x="710" y="830" width="650" height="130" rx="6" fill="#FFFDF7" stroke="#888888" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="734" y="856" font-size="14" font-weight="bold" fill="#14213D">Key Points</text>
+  <text x="734" y="876" font-size="11.3" fill="#222">1. Register/login with Account Service returns a JWT (HS256) carrying the user's role.</text>
+  <text x="734" y="891" font-size="11.3" fill="#222">2. The client sends the JWT in the Authorization header when calling every service.</text>
+  <text x="734" y="906" font-size="11.3" fill="#222">3. Each service validates the JWT locally (shared, env-only secret) — no introspection call.</text>
+  <text x="734" y="921" font-size="11.3" fill="#222">4. Each service owns its own MongoDB database; no service touches another's database.</text>
+  <text x="734" y="936" font-size="11.3" fill="#222">5. Implemented service call: Fare → Ride GET /rides/{rideId} (token propagated, fail-open).</text>
+  <text x="734" y="951" font-size="11.3" fill="#222">6. Ports: Account 8081 · Ride 8082 · Driver 8083 · Fare 8080. Secrets come from env vars.</text>
+</svg>

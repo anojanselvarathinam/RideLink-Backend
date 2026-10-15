@@ -20,6 +20,8 @@ import com.ridelink.ride_management_service.dto.FareRideResponse;
 import com.ridelink.ride_management_service.dto.LocationResponse;
 import com.ridelink.ride_management_service.dto.RideResponse;
 import com.ridelink.ride_management_service.entity.RideStatus;
+import com.ridelink.ride_management_service.exception.DriverNotFoundException;
+import com.ridelink.ride_management_service.exception.DriverUnavailableException;
 import com.ridelink.ride_management_service.exception.InvalidRideStateException;
 import com.ridelink.ride_management_service.exception.RideApiExceptionHandler;
 import com.ridelink.ride_management_service.exception.RideNotFoundException;
@@ -208,6 +210,30 @@ class RideControllerTest {
 				.content("{\"driverId\":\"D001\"}"))
 			.andExpect(status().isConflict())
 			.andExpect(jsonPath("$.error").value("INVALID_RIDE_STATE"));
+	}
+
+	@Test
+	void assignDriverUnknownDriverReturnsNotFound() throws Exception {
+		when(rideService.assignDriver(any(), any()))
+			.thenThrow(new DriverNotFoundException("D999"));
+
+		mockMvc.perform(patch("/api/rides/ride-1/assign-driver")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"driverId\":\"D999\"}"))
+			.andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.error").value("DRIVER_NOT_FOUND"));
+	}
+
+	@Test
+	void assignDriverOfflineDriverReturnsConflict() throws Exception {
+		when(rideService.assignDriver(any(), any()))
+			.thenThrow(new DriverUnavailableException("Driver D001 is OFFLINE and cannot be assigned"));
+
+		mockMvc.perform(patch("/api/rides/ride-1/assign-driver")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"driverId\":\"D001\"}"))
+			.andExpect(status().isConflict())
+			.andExpect(jsonPath("$.error").value("DRIVER_NOT_AVAILABLE"));
 	}
 
 	@Test

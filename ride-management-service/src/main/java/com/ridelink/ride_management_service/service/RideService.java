@@ -3,6 +3,8 @@ package com.ridelink.ride_management_service.service;
 import java.util.List;
 import java.util.Objects;
 
+import com.ridelink.ride_management_service.client.DriverVehicleClient;
+import com.ridelink.ride_management_service.client.DriverVehicleClient.DriverLookup;
 import com.ridelink.ride_management_service.dto.AssignDriverRequest;
 import com.ridelink.ride_management_service.dto.CancelRideRequest;
 import com.ridelink.ride_management_service.dto.CompleteRideRequest;
@@ -12,18 +14,26 @@ import com.ridelink.ride_management_service.dto.RideMapper;
 import com.ridelink.ride_management_service.dto.RideResponse;
 import com.ridelink.ride_management_service.entity.Ride;
 import com.ridelink.ride_management_service.entity.RideStatus;
+import com.ridelink.ride_management_service.exception.DriverNotFoundException;
+import com.ridelink.ride_management_service.exception.DriverUnavailableException;
 import com.ridelink.ride_management_service.exception.InvalidRideStateException;
 import com.ridelink.ride_management_service.exception.RideNotFoundException;
 import com.ridelink.ride_management_service.repository.RideRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
 public class RideService {
 
-	private final RideRepository rideRepository;
+	private static final Logger log = LoggerFactory.getLogger(RideService.class);
 
-	public RideService(RideRepository rideRepository) {
+	private final RideRepository rideRepository;
+	private final DriverVehicleClient driverVehicleClient;
+
+	public RideService(RideRepository rideRepository, DriverVehicleClient driverVehicleClient) {
 		this.rideRepository = rideRepository;
+		this.driverVehicleClient = driverVehicleClient;
 	}
 
 	public RideResponse createRide(CreateRideRequest request) {
@@ -59,10 +69,38 @@ public class RideService {
 			throw new IllegalArgumentException("driverId is required");
 		}
 		Ride ride = findRideOrThrow(rideId);
-		// TODO: Validate driver eligibility and availability through Driver & Vehicle Service before assignment.
+		enforceDriverEligibility(request.driverId());
 		transitionRide(ride, RideStatus.ASSIGNED);
 		ride.setDriverId(request.driverId());
 		return saveAndMap(ride);
+	}
+
+	/**
+	 * Inter-service interaction (workflow 4): the Ride Management Service asks
+	 * the Driver &amp; Vehicle Service whether the candidate driver exists and
+	 * is ONLINE before the assignment is accepted.
+	 *
+	 * <ul>
+	 * <li>ONLINE - eligible, assignment proceeds.</li>
+	 * <li>OFFLINE - rejected with HTTP 409 (DRIVER_NOT_AVAILABLE): a clear
+	 *     error instead of a fake assignment.</li>
+	 * <li>NOT_FOUND - rejected with HTTP 404 (DRIVER_NOT_FOUND).</li>
+	 * <li>UNKNOWN (driver service unreachable) - the assignment FAILS OPEN and
+	 *     proceeds, so a driver-service outage never blocks ride assignment;
+	 *     the fallback is logged.</li>
+	 * </ul>
+	 */
+	private void enforceDriverEligibility(String driverId) {
+		DriverLookup verdict = driverVehicleClient.lookupAvailability(driverId);
+		switch (verdict) {
+			case OFFLINE -> throw new DriverUnavailableException(
+				"Driver " + driverId + " is OFFLINE and cannot be assigned");
+			case NOT_FOUND -> throw new DriverNotFoundException(driverId);
+			case UNKNOWN -> log.warn(
+				"Driver {} could not be verified with driver-vehicle-service - assignment proceeds (fail-open)",
+				driverId);
+			case ONLINE -> { /* eligible - proceed */ }
+		}
 	}
 
 	public RideResponse acceptRide(String rideId) {

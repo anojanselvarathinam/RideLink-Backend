@@ -5,6 +5,7 @@ import com.ridelink.fare_payment_service.entity.Payment;
 import com.ridelink.fare_payment_service.exception.ResourceNotFoundException;
 import com.ridelink.fare_payment_service.service.PaymentService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/payments")
+@SecurityRequirement(name = "bearerAuth")
 public class PaymentController {
 
 	private final PaymentService paymentService;

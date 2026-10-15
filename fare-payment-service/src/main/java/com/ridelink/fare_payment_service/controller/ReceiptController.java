@@ -4,6 +4,7 @@ import com.ridelink.fare_payment_service.entity.Receipt;
 import com.ridelink.fare_payment_service.exception.ResourceNotFoundException;
 import com.ridelink.fare_payment_service.service.ReceiptService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,6 +21,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/receipts")
+@SecurityRequirement(name = "bearerAuth")
 public class ReceiptController {
 
 	private final ReceiptService receiptService;

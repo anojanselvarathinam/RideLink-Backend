@@ -62,7 +62,7 @@ From this directory on Windows:
 .\mvnw.cmd test
 ```
 
-The current test suite has 49 tests covering domain lifecycle rules, service logic, controller APIs, validation, negative scenarios, Fare & Payment compatibility, and Mongo-independent Spring context loading.
+The current test suite has 58 tests covering domain lifecycle rules, service logic, controller APIs, validation, negative scenarios, the Driver & Vehicle eligibility interaction, Fare & Payment compatibility, and Mongo-independent Spring context loading.
 
 ## API Documentation
 
@@ -110,7 +110,7 @@ Cancellation is rejected after a ride reaches `IN_PROGRESS`, `COMPLETED`, or `CA
 | `POST` | `/api/rides` | Create a ride request |
 | `GET` | `/api/rides` | List rides, optionally filtered by passenger, driver, or status |
 | `GET` | `/api/rides/{rideId}` | Retrieve one ride |
-| `PATCH` | `/api/rides/{rideId}/assign-driver` | Assign a driver ID to a requested ride |
+| `PATCH` | `/api/rides/{rideId}/assign-driver` | Assign an ONLINE driver to a requested ride (verified via Driver &amp; Vehicle Service) |
 | `PATCH` | `/api/rides/{rideId}/accept` | Move an assigned ride to accepted |
 | `PATCH` | `/api/rides/{rideId}/start` | Move an accepted ride to in progress |
 | `PATCH` | `/api/rides/{rideId}/complete` | Complete an in-progress ride and store actual distance |
@@ -130,8 +130,8 @@ For completed rides, `distanceKm` maps from the stored `actualDistance`.
 The service returns structured error responses for common API failures:
 
 - `400` validation or malformed request errors
-- `404` ride not found
-- `409` invalid lifecycle transition
+- `404` ride not found, or target driver not found in Driver & Vehicle Service
+- `409` invalid lifecycle transition, or target driver is OFFLINE (`DRIVER_NOT_AVAILABLE`)
 
 Validation covers required passenger ID, pickup and destination details, driver ID, cancellation reason, valid coordinates, and positive actual distance.
 
@@ -151,16 +151,24 @@ Tokens are issued by Account Service and validated locally against the shared
 
 ## Integration Dependencies
 
-`assign-driver` accepts an externally supplied `driverId` (validation against
-Driver & Vehicle Service is not yet implemented — see Known Limitations). When
-that integration is added it should validate:
+### Outbound: Ride → Driver & Vehicle Service (workflow 4)
 
-- driver existence
-- availability
-- eligibility or service area
-- busy or available state
+On `PATCH /api/rides/{rideId}/assign-driver` the service verifies the
+candidate driver **before** the assignment is stored:
 
-Until then, this service assumes no Driver & Vehicle API paths.
+```http
+GET http://localhost:8083/api/drivers/{driverId}   (DRIVER_SERVICE_BASE_URL)
+```
+
+| Verdict | Behaviour |
+|---|---|
+| driver exists and `ONLINE` | assignment proceeds |
+| driver exists but `OFFLINE` | `409 DRIVER_NOT_AVAILABLE` — a clear error, not a fake assignment |
+| driver unknown (`404` from driver service) | `404 DRIVER_NOT_FOUND` |
+| driver service unreachable | **fails open** — assignment proceeds, fallback logged |
+
+The caller's `Authorization: Bearer` token is propagated on the outbound call
+(see `client/DriverVehicleClient.java`).
 
 ## Fare & Payment Integration
 
@@ -174,6 +182,6 @@ This returns the ride projection needed for fare finalization. The response maps
 
 ## Known Limitations
 
-- Driver availability and eligibility are not validated on `assign-driver`: the endpoint stores the supplied `driverId` as-is. Validating against Driver & Vehicle Service (existence, availability, service area) is the next integration step — the Driver & Vehicle API contract now exists in this repository (`../driver-vehicle-service`).
+- The `assign-driver` eligibility check verifies driver existence and ONLINE status only; service-area matching and busy/en-route state are not yet applied (the Driver & Vehicle Service currently exposes ONLINE/OFFLINE as its availability signal).
 - Authentication and role-based authorization are implemented (JWT, see Security Status); there is no refresh-token flow yet.
 - Fare calculation and payment processing are owned by Fare & Payment Service; Ride Management only exposes ride distance/status data for compatibility.

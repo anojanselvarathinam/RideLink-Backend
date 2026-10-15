@@ -29,7 +29,8 @@ All work is integrated on **`develop`**; the release branch is **`main`**.
 │ ridelink_ride│   (actual distance, token   │ :8080             │
 │ _db          │    propagated)              │ ridelink_fare_    │
 └──────┬───────┘                            │ payment_db        │
-       │ driverId (read-only)               └───────────────────┘
+       │ assign-driver: GET /drivers/{id     └───────────────────┘
+       │ (exists + ONLINE, token propagated)
        ▼
 ┌──────────────┐
 │ Driver :8083 │  availability / location / vehicle
@@ -37,14 +38,20 @@ All work is integrated on **`develop`**; the release branch is **`main`**.
 └──────────────┘
 ```
 
-The two documented inter-service interactions:
+The two demonstrated inter-service interactions:
 
 1. **Fare → Ride Management** — `GET /rides/{rideId}` during fare finalize to
    fetch the completed ride's actual distance (caller's JWT propagated;
    fails open to the estimated distance if the service is unreachable).
-2. **Ride → Account** — every service validates the JWT issued by Account
-   Service at request time (shared secret), and Ride reads `driverId` values
-   produced by the account/driver flows.
+2. **Ride → Driver & Vehicle** — `GET /api/drivers/{driverId}` during
+   `PATCH /api/rides/{rideId}/assign-driver` to verify the candidate driver
+   exists and is ONLINE (caller's JWT propagated; a known-OFFLINE driver is
+   rejected with 409 `DRIVER_NOT_AVAILABLE`, an unknown driverId with 404
+   `DRIVER_NOT_FOUND`, and an unreachable driver service fails open to
+   assignment with a logged warning).
+
+Additionally, every service validates the JWT issued by Account Service at
+request time (shared secret).
 
 ## Technology Stack
 
@@ -106,13 +113,13 @@ Postman **Account** folder does this and stores the tokens automatically.
 ## Run Tests
 
 ```powershell
-mvn -f account-service\pom.xml         test   #  9 tests
-mvn -f ride-management-service\pom.xml test   # 49 tests
-mvn -f fare-payment-service\pom.xml    test   # 33 tests
-mvn -f driver-vehicle-service\pom.xml  test   #  6 tests
+mvn -f account-service\pom.xml         test   #   9 tests
+mvn -f ride-management-service\pom.xml test   #  58 tests
+mvn -f fare-payment-service\pom.xml    test   #  33 tests
+mvn -f driver-vehicle-service\pom.xml  test   #   6 tests
 ```
 
-**Total: 97 tests, all green.** Tests need no environment variables (each
+**Total: 106 tests, all green.** Tests need no environment variables (each
 supplies a random `JWT_SECRET` at runtime) and no running MongoDB.
 
 ## Continuous Integration
@@ -173,7 +180,7 @@ Everything under [`docs/evidence/`](docs/evidence):
 |---|---|
 | `00-summary.md` | 20-step end-to-end run — 20/20 PASS (register/login → ride lifecycle → estimate → finalize → payment → receipt, incl. negatives) |
 | `00-postman-newman.txt` | Newman run of the full collection (96/96 assertions) |
-| `00-unit-tests.txt` | 97 unit tests across the four services |
+| `00-unit-tests.txt` | 106 unit tests across the four services |
 | `04-inter-service.log` | Service logs proving the Fare → Ride Management call with JWT propagation |
 | `01-…20-*.md` | One file per end-to-end step (request/response bodies) |
 | `README-runs.md` | Startup commands, ports, credentials used in the runs |

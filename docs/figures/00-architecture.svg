@@ -67,7 +67,7 @@
   <text x="700" y="440" text-anchor="middle" font-size="16" font-weight="bold" fill="#14213D">Ride Management Service</text>
   <text x="700" y="461" text-anchor="middle" font-size="13" fill="#333">(Port 8082)</text>
   <text x="539" y="495" font-size="12.8" fill="#222">•  Ride request creation</text>
-  <text x="539" y="519" font-size="12.8" fill="#222">•  Driver assignment (by driverId)</text>
+  <text x="539" y="519" font-size="12.8" fill="#222">•  Driver assignment (driverId verified)</text>
   <text x="539" y="543" font-size="12.8" fill="#222">•  State flow: accept → start → complete / cancel</text>
   <text x="539" y="567" font-size="12.8" fill="#222">•  Compatibility: GET /rides/{rideId}</text>
 
@@ -88,10 +88,10 @@
   <text x="948" y="530" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">GET /rides/{rideId}</text>
   <text x="948" y="545" text-anchor="middle" font-size="10" fill="#111">actual distance (REST)</text>
 
-  <!-- Ride -&gt; Driver: pending -->
-  <line x1="511" y1="616" x2="416" y2="616" stroke="#9E9E9E" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#aGrey)"/>
-  <text x="464" y="638" text-anchor="middle" font-size="10.5" fill="#777">verify driver</text>
-  <text x="464" y="652" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#777">PENDING</text>
+  <!-- Ride -&gt; Driver: implemented REST call -->
+  <line x1="511" y1="616" x2="416" y2="616" stroke="#111" stroke-width="1.8" marker-end="url(#aBlack)"/>
+  <text x="464" y="638" text-anchor="middle" font-size="10.5" fill="#222">verify driver</text>
+  <text x="464" y="652" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#222">exists + ONLINE</text>
 
   <!-- ================= SERVICE -&gt; DB ARROWS ================= -->
   <line x1="225" y1="662" x2="225" y2="698" stroke="#111" stroke-width="2" marker-start="url(#aBlack)" marker-end="url(#aBlack)"/>
@@ -123,8 +123,6 @@
   <text x="146" y="888" font-size="11.5" fill="#222">Client request with JWT (REST)</text>
   <line x1="64" y1="910" x2="134" y2="910" stroke="#111" stroke-width="2.4" marker-end="url(#aBlack)"/>
   <text x="146" y="914" font-size="11.5" fill="#222">Implemented service-to-service REST call</text>
-  <line x1="64" y1="936" x2="134" y2="936" stroke="#9E9E9E" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#aGrey)"/>
-  <text x="146" y="940" font-size="11.5" fill="#222">Pending integration (not implemented)</text>
   <path d="M430,874 A22,6 0 0 0 474,874 L474,898 A22,6 0 0 1 430,898 Z" fill="#BBDEFB" stroke="#1565C0" stroke-width="1.2"/>
   <ellipse cx="452" cy="874" rx="22" ry="6" fill="#BBDEFB" stroke="#1565C0" stroke-width="1.2"/>
   <text x="486" y="886" font-size="11.5" fill="#222">Independent MongoDB</text>
@@ -137,6 +135,6 @@
   <text x="734" y="891" font-size="11.3" fill="#222">2. The client sends the JWT in the Authorization header when calling every service.</text>
   <text x="734" y="906" font-size="11.3" fill="#222">3. Each service validates the JWT locally (shared, env-only secret) — no introspection call.</text>
   <text x="734" y="921" font-size="11.3" fill="#222">4. Each service owns its own MongoDB database; no service touches another's database.</text>
-  <text x="734" y="936" font-size="11.3" fill="#222">5. Implemented service call: Fare → Ride GET /rides/{rideId} (token propagated, fail-open).</text>
+  <text x="734" y="936" font-size="11.3" fill="#222">5. Implemented: Fare → Ride (distance lookup) &amp; Ride → Driver (eligibility check) — JWT propagated, fail-open.</text>
   <text x="734" y="951" font-size="11.3" fill="#222">6. Ports: Account 8081 · Ride 8082 · Driver 8083 · Fare 8080. Secrets come from env vars.</text>
 </svg>

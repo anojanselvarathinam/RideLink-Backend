@@ -1,4 +1,4 @@
-﻿RideLink unit test baseline - 2026-09-29 17:46
+RideLink unit test baseline - 2026-10-14 15:03
 
 ===== account-service : mvn -B test =====
 [INFO] Scanning for projects...
@@ -29,10 +29,10 @@
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running com.ridelink.account_service.AccountServiceApplicationTests
-17:46:36.599 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.ridelink.account_service.AccountServiceApplicationTests]: AccountServiceApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-17:46:36.804 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.ridelink.account_service.AccountServiceApplication for test class com.ridelink.account_service.AccountServiceApplicationTests
-17:46:36.931 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.ridelink.account_service.AccountServiceApplicationTests]: AccountServiceApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-17:46:36.938 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.ridelink.account_service.AccountServiceApplication for test class com.ridelink.account_service.AccountServiceApplicationTests
+15:04:08.961 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.ridelink.account_service.AccountServiceApplicationTests]: AccountServiceApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+15:04:09.143 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.ridelink.account_service.AccountServiceApplication for test class com.ridelink.account_service.AccountServiceApplicationTests
+15:04:09.265 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.ridelink.account_service.AccountServiceApplicationTests]: AccountServiceApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+15:04:09.268 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.ridelink.account_service.AccountServiceApplication for test class com.ridelink.account_service.AccountServiceApplicationTests
 
   .   ____          _            __ _ _
  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
@@ -43,64 +43,54 @@
 
  :: Spring Boot ::                (v4.1.1)
 
-2026-09-29T17:46:37.523+05:30  INFO 18284 --- [account-service] [           main] c.r.a.AccountServiceApplicationTests     : Starting AccountServiceApplicationTests using Java 21.0.12 with PID 18284 (started by hithu in C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\account-service)
-2026-09-29T17:46:37.526+05:30  INFO 18284 --- [account-service] [           main] c.r.a.AccountServiceApplicationTests     : No active profile set, falling back to 1 default profile: "default"
-2026-09-29T17:46:39.716+05:30  INFO 18284 --- [account-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data MongoDB repositories in DEFAULT mode.
-2026-09-29T17:46:39.950+05:30  INFO 18284 --- [account-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 200 ms. Found 1 MongoDB repository interface.
-mvn : Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases 
-of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: 
-https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
-At line:1 char:565
-+ ... pend -Encoding utf8; mvn -B -f "$repo\$svc\pom.xml" test 2>&1 | Out-F ...
-+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (Mockito is curr...ockito.html#0.3:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
-WARNING: A Java agent has been loaded dynamically 
-(C:\Users\hithu\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.11\byte-buddy-agent-1.18.11.jar)
+2026-10-14T15:04:09.932+05:30  INFO 11916 --- [account-service] [           main] c.r.a.AccountServiceApplicationTests     : Starting AccountServiceApplicationTests using Java 21.0.12 with PID 11916 (started by hithu in C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\account-service)
+2026-10-14T15:04:09.933+05:30  INFO 11916 --- [account-service] [           main] c.r.a.AccountServiceApplicationTests     : No active profile set, falling back to 1 default profile: "default"
+2026-10-14T15:04:12.146+05:30  INFO 11916 --- [account-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data MongoDB repositories in DEFAULT mode.
+2026-10-14T15:04:12.365+05:30  INFO 11916 --- [account-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 195 ms. Found 1 MongoDB repository interface.
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\hithu\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.11\byte-buddy-agent-1.18.11.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
-Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap 
-classpath has been appended
-2026-09-29T17:46:45.212+05:30  WARN 18284 --- [account-service] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-10-14T15:04:17.634+05:30  WARN 11916 --- [account-service] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
 
-Using generated security password: f3d1e0dd-eb42-456d-8a35-efbdbf28a4c9
+Using generated security password: 6d0115ca-6a97-45e7-9d4a-36a7a9d7eeb2
 
 This generated password is for development use only. Your security configuration must be updated before running your application in production.
 
-2026-09-29T17:46:45.252+05:30  INFO 18284 --- [account-service] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
-2026-09-29T17:46:48.028+05:30  INFO 18284 --- [account-service] [           main] org.mongodb.driver.client                : MongoClient with metadata {"driver": {"name": "mongo-java-driver|spring-boot|sync", "version": "5.8.1"}, "os": {"type": "Windows", "name": "Windows 11", "architecture": "amd64", "version": "10.0"}, "platform": "Java/Oracle Corporation/21.0.12+7-LTS-205"} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@29c21acb, com.mongodb.Jep395RecordCodecProvider@4113d9ab, com.mongodb.KotlinCodecProvider@448fa659, EnumCodecProvider{}]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[localhost:27017], srvServiceName=mongodb, mode=SINGLE, requiredClusterType=UNKNOWN, requiredReplicaSetName='null', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='30000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverMonitoringMode=AUTO, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='null', compressorList=[], uuidRepresentation=UNSPECIFIED, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null, timeoutMS=null}
-2026-09-29T17:46:48.130+05:30  INFO 18284 --- [account-service] [localhost:27017] org.mongodb.driver.cluster               : Monitor thread successfully connected to server with description ServerDescription{address=localhost:27017, type=STANDALONE, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=28, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=87833000, minRoundTripTimeNanos=0}
-2026-09-29T17:46:49.392+05:30  INFO 18284 --- [account-service] [           main] c.r.a.AccountServiceApplicationTests     : Started AccountServiceApplicationTests in 12.326 seconds (process running for 14.165)
-2026-09-29T17:46:49.472+05:30  WARN 18284 --- [account-service] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
-2026-09-29T17:46:49.472+05:30  WARN 18284 --- [account-service] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.38 s -- in com.ridelink.account_service.AccountServiceApplicationTests
+2026-10-14T15:04:17.668+05:30  INFO 11916 --- [account-service] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-10-14T15:04:20.393+05:30  INFO 11916 --- [account-service] [           main] org.mongodb.driver.client                : MongoClient with metadata {"driver": {"name": "mongo-java-driver|spring-boot|sync", "version": "5.8.1"}, "os": {"type": "Windows", "name": "Windows 11", "architecture": "amd64", "version": "10.0"}, "platform": "Java/Oracle Corporation/21.0.12+7-LTS-205"} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@18301763, com.mongodb.Jep395RecordCodecProvider@237ee2e1, com.mongodb.KotlinCodecProvider@6e00d737, EnumCodecProvider{}]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[localhost:27017], srvServiceName=mongodb, mode=SINGLE, requiredClusterType=UNKNOWN, requiredReplicaSetName='null', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='30000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverMonitoringMode=AUTO, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='null', compressorList=[], uuidRepresentation=UNSPECIFIED, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null, timeoutMS=null}
+2026-10-14T15:04:20.481+05:30  INFO 11916 --- [account-service] [localhost:27017] org.mongodb.driver.cluster               : Monitor thread successfully connected to server with description ServerDescription{address=localhost:27017, type=STANDALONE, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=28, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=81982100, minRoundTripTimeNanos=0}
+2026-10-14T15:04:21.666+05:30  INFO 11916 --- [account-service] [           main] c.r.a.AccountServiceApplicationTests     : Started AccountServiceApplicationTests in 12.273 seconds (process running for 14.146)
+2026-10-14T15:04:21.730+05:30  WARN 11916 --- [account-service] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-10-14T15:04:21.731+05:30  WARN 11916 --- [account-service] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.31 s -- in com.ridelink.account_service.AccountServiceApplicationTests
 [INFO] Running com.ridelink.account_service.config.DeactivateAccountTests
-2026-09-29T17:46:50.112+05:30  INFO 18284 --- [account-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
-2026-09-29T17:46:50.113+05:30  INFO 18284 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-09-29T17:46:50.114+05:30  INFO 18284 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-09-29T17:46:52.749+05:30  INFO 18284 --- [account-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
-2026-09-29T17:46:52.750+05:30  INFO 18284 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-09-29T17:46:52.752+05:30  INFO 18284 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-09-29T17:46:52.966+05:30  INFO 18284 --- [account-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
-2026-09-29T17:46:52.967+05:30  INFO 18284 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-09-29T17:46:52.968+05:30  INFO 18284 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-09-29T17:46:53.376+05:30  INFO 18284 --- [account-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
-2026-09-29T17:46:53.376+05:30  INFO 18284 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-09-29T17:46:53.378+05:30  INFO 18284 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-09-29T17:46:53.586+05:30  INFO 18284 --- [account-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
-2026-09-29T17:46:53.587+05:30  INFO 18284 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-09-29T17:46:53.589+05:30  INFO 18284 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-09-29T17:46:53.796+05:30  INFO 18284 --- [account-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
-2026-09-29T17:46:53.796+05:30  INFO 18284 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-09-29T17:46:53.798+05:30  INFO 18284 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-09-29T17:46:54.048+05:30  INFO 18284 --- [account-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
-2026-09-29T17:46:54.049+05:30  INFO 18284 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-09-29T17:46:54.051+05:30  INFO 18284 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.759 s -- in com.ridelink.account_service.config.DeactivateAccountTests
+2026-10-14T15:04:22.356+05:30  INFO 11916 --- [account-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-10-14T15:04:22.356+05:30  INFO 11916 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-14T15:04:22.359+05:30  INFO 11916 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-10-14T15:04:24.905+05:30  INFO 11916 --- [account-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-10-14T15:04:24.906+05:30  INFO 11916 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-14T15:04:24.908+05:30  INFO 11916 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-10-14T15:04:25.137+05:30  INFO 11916 --- [account-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-10-14T15:04:25.138+05:30  INFO 11916 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-14T15:04:25.140+05:30  INFO 11916 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-10-14T15:04:25.557+05:30  INFO 11916 --- [account-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-10-14T15:04:25.557+05:30  INFO 11916 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-14T15:04:25.559+05:30  INFO 11916 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-10-14T15:04:25.790+05:30  INFO 11916 --- [account-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-10-14T15:04:25.790+05:30  INFO 11916 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-14T15:04:25.792+05:30  INFO 11916 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-10-14T15:04:25.993+05:30  INFO 11916 --- [account-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-10-14T15:04:25.994+05:30  INFO 11916 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-14T15:04:25.995+05:30  INFO 11916 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-10-14T15:04:26.261+05:30  INFO 11916 --- [account-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-10-14T15:04:26.261+05:30  INFO 11916 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-14T15:04:26.262+05:30  INFO 11916 --- [account-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.742 s -- in com.ridelink.account_service.config.DeactivateAccountTests
 [INFO] Running com.ridelink.account_service.JwtContractTests
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.064 s -- in com.ridelink.account_service.JwtContractTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.062 s -- in com.ridelink.account_service.JwtContractTests
 [INFO] 
 [INFO] Results:
 [INFO] 
@@ -109,10 +99,9 @@ This generated password is for development use only. Your security configuration
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  32.571 s
-[INFO] Finished at: 2026-09-29T17:46:54+05:30
+[INFO] Total time:  33.168 s
+[INFO] Finished at: 2026-10-14T15:04:26+05:30
 [INFO] ------------------------------------------------------------------------
------ account-service EXIT=0 -----
 
 ===== fare-payment-service : mvn -B test =====
 [INFO] Scanning for projects...
@@ -142,14 +131,14 @@ This generated password is for development use only. Your security configuration
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running com.ridelink.fare_payment_service.client.RideManagementClientTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.375 s -- in com.ridelink.fare_payment_service.client.RideManagementClientTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.353 s -- in com.ridelink.fare_payment_service.client.RideManagementClientTest
 [INFO] Running com.ridelink.fare_payment_service.config.SecurityConfigTest
-[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.254 s -- in com.ridelink.fare_payment_service.config.SecurityConfigTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.274 s -- in com.ridelink.fare_payment_service.config.SecurityConfigTest
 [INFO] Running com.ridelink.fare_payment_service.FarePaymentServiceApplicationTests
-17:47:07.367 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.ridelink.fare_payment_service.FarePaymentServiceApplicationTests]: FarePaymentServiceApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-17:47:07.648 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.ridelink.fare_payment_service.FarePaymentServiceApplication for test class com.ridelink.fare_payment_service.FarePaymentServiceApplicationTests
-17:47:07.978 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.ridelink.fare_payment_service.FarePaymentServiceApplicationTests]: FarePaymentServiceApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-17:47:07.985 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.ridelink.fare_payment_service.FarePaymentServiceApplication for test class com.ridelink.fare_payment_service.FarePaymentServiceApplicationTests
+15:04:41.263 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.ridelink.fare_payment_service.FarePaymentServiceApplicationTests]: FarePaymentServiceApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+15:04:41.537 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.ridelink.fare_payment_service.FarePaymentServiceApplication for test class com.ridelink.fare_payment_service.FarePaymentServiceApplicationTests
+15:04:41.862 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.ridelink.fare_payment_service.FarePaymentServiceApplicationTests]: FarePaymentServiceApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+15:04:41.867 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.ridelink.fare_payment_service.FarePaymentServiceApplication for test class com.ridelink.fare_payment_service.FarePaymentServiceApplicationTests
 
   .   ____          _            __ _ _
  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
@@ -160,42 +149,32 @@ This generated password is for development use only. Your security configuration
 
  :: Spring Boot ::                (v4.1.1)
 
-2026-09-29T17:47:09.310+05:30  INFO 9660 --- [fare-payment-service] [           main] c.r.f.FarePaymentServiceApplicationTests : Starting FarePaymentServiceApplicationTests using Java 21.0.12 with PID 9660 (started by hithu in C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\fare-payment-service)
-2026-09-29T17:47:09.317+05:30  INFO 9660 --- [fare-payment-service] [           main] c.r.f.FarePaymentServiceApplicationTests : No active profile set, falling back to 1 default profile: "default"
-2026-09-29T17:47:12.206+05:30  INFO 9660 --- [fare-payment-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data MongoDB repositories in DEFAULT mode.
-2026-09-29T17:47:12.435+05:30  INFO 9660 --- [fare-payment-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 206 ms. Found 3 MongoDB repository interfaces.
-2026-09-29T17:47:14.224+05:30  INFO 9660 --- [fare-payment-service] [           main] org.mongodb.driver.client                : MongoClient with metadata {"driver": {"name": "mongo-java-driver|spring-boot|sync", "version": "5.8.1"}, "os": {"type": "Windows", "name": "Windows 11", "architecture": "amd64", "version": "10.0"}, "platform": "Java/Oracle Corporation/21.0.12+7-LTS-205"} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@3909a854, com.mongodb.Jep395RecordCodecProvider@7b795db7, com.mongodb.KotlinCodecProvider@586486c, EnumCodecProvider{}]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[localhost:27017], srvServiceName=mongodb, mode=SINGLE, requiredClusterType=UNKNOWN, requiredReplicaSetName='null', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='30000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverMonitoringMode=AUTO, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='null', compressorList=[], uuidRepresentation=UNSPECIFIED, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null, timeoutMS=null}
-2026-09-29T17:47:14.273+05:30  INFO 9660 --- [fare-payment-service] [localhost:27017] org.mongodb.driver.cluster               : Monitor thread successfully connected to server with description ServerDescription{address=localhost:27017, type=STANDALONE, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=28, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=67569300, minRoundTripTimeNanos=0}
-2026-09-29T17:47:18.500+05:30  INFO 9660 --- [fare-payment-service] [           main] c.r.f.FarePaymentServiceApplicationTests : Started FarePaymentServiceApplicationTests in 10.282 seconds (process running for 14.049)
-2026-09-29T17:47:18.511+05:30  WARN 9660 --- [fare-payment-service] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
-2026-09-29T17:47:18.512+05:30  WARN 9660 --- [fare-payment-service] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
-mvn : Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases 
-of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: 
-https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
-At line:1 char:565
-+ ... pend -Encoding utf8; mvn -B -f "$repo\$svc\pom.xml" test 2>&1 | Out-F ...
-+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (Mockito is curr...ockito.html#0.3:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
-Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap 
-classpath has been appended
-WARNING: A Java agent has been loaded dynamically 
-(C:\Users\hithu\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.11\byte-buddy-agent-1.18.11.jar)
+2026-10-14T15:04:43.113+05:30  INFO 24384 --- [fare-payment-service] [           main] c.r.f.FarePaymentServiceApplicationTests : Starting FarePaymentServiceApplicationTests using Java 21.0.12 with PID 24384 (started by hithu in C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\fare-payment-service)
+2026-10-14T15:04:43.126+05:30  INFO 24384 --- [fare-payment-service] [           main] c.r.f.FarePaymentServiceApplicationTests : No active profile set, falling back to 1 default profile: "default"
+2026-10-14T15:04:46.086+05:30  INFO 24384 --- [fare-payment-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data MongoDB repositories in DEFAULT mode.
+2026-10-14T15:04:46.324+05:30  INFO 24384 --- [fare-payment-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 214 ms. Found 3 MongoDB repository interfaces.
+2026-10-14T15:04:48.167+05:30  INFO 24384 --- [fare-payment-service] [           main] org.mongodb.driver.client                : MongoClient with metadata {"driver": {"name": "mongo-java-driver|spring-boot|sync", "version": "5.8.1"}, "os": {"type": "Windows", "name": "Windows 11", "architecture": "amd64", "version": "10.0"}, "platform": "Java/Oracle Corporation/21.0.12+7-LTS-205"} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@78861d9e, com.mongodb.Jep395RecordCodecProvider@6a878778, com.mongodb.KotlinCodecProvider@1eabfad5, EnumCodecProvider{}]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[localhost:27017], srvServiceName=mongodb, mode=SINGLE, requiredClusterType=UNKNOWN, requiredReplicaSetName='null', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='30000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverMonitoringMode=AUTO, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='null', compressorList=[], uuidRepresentation=UNSPECIFIED, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null, timeoutMS=null}
+2026-10-14T15:04:48.222+05:30  INFO 24384 --- [fare-payment-service] [localhost:27017] org.mongodb.driver.cluster               : Monitor thread successfully connected to server with description ServerDescription{address=localhost:27017, type=STANDALONE, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=28, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=71626700, minRoundTripTimeNanos=0}
+2026-10-14T15:04:52.375+05:30  INFO 24384 --- [fare-payment-service] [           main] c.r.f.FarePaymentServiceApplicationTests : Started FarePaymentServiceApplicationTests in 10.295 seconds (process running for 13.972)
+2026-10-14T15:04:52.384+05:30  WARN 24384 --- [fare-payment-service] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-10-14T15:04:52.385+05:30  WARN 24384 --- [fare-payment-service] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\hithu\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.11\byte-buddy-agent-1.18.11.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.19 s -- in com.ridelink.fare_payment_service.FarePaymentServiceApplicationTests
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.16 s -- in com.ridelink.fare_payment_service.FarePaymentServiceApplicationTests
 [INFO] Running com.ridelink.fare_payment_service.service.FareCalculatorTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in com.ridelink.fare_payment_service.service.FareCalculatorTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in com.ridelink.fare_payment_service.service.FareCalculatorTest
 [INFO] Running com.ridelink.fare_payment_service.service.FareServiceTest
-[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.672 s -- in com.ridelink.fare_payment_service.service.FareServiceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.610 s -- in com.ridelink.fare_payment_service.service.FareServiceTest
 [INFO] Running com.ridelink.fare_payment_service.service.PaymentServiceTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.436 s -- in com.ridelink.fare_payment_service.service.PaymentServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.451 s -- in com.ridelink.fare_payment_service.service.PaymentServiceTest
 [INFO] Running com.ridelink.fare_payment_service.service.PaymentSimulatorTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in com.ridelink.fare_payment_service.service.PaymentSimulatorTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.034 s -- in com.ridelink.fare_payment_service.service.PaymentSimulatorTest
 [INFO] Running com.ridelink.fare_payment_service.service.ReceiptServiceTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.207 s -- in com.ridelink.fare_payment_service.service.ReceiptServiceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.153 s -- in com.ridelink.fare_payment_service.service.ReceiptServiceTest
 [INFO] 
 [INFO] Results:
 [INFO] 
@@ -204,10 +183,9 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  28.289 s
-[INFO] Finished at: 2026-09-29T17:47:25+05:30
+[INFO] Total time:  26.775 s
+[INFO] Finished at: 2026-10-14T15:04:57+05:30
 [INFO] ------------------------------------------------------------------------
------ fare-payment-service EXIT=0 -----
 
 ===== ride-management-service : mvn -B test =====
 [INFO] Scanning for projects...
@@ -236,98 +214,97 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 [INFO] -------------------------------------------------------
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
+[INFO] Running com.ridelink.ride_management_service.client.DriverVehicleClientTest
+15:05:10.365 [main] WARN com.ridelink.ride_management_service.client.DriverVehicleClient -- Could not verify driver D001 with driver-vehicle-service at http://localhost:1 - failing open: I/O error on GET request for "http://localhost:1/api/drivers/D001": null
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.484 s -- in com.ridelink.ride_management_service.client.DriverVehicleClientTest
 [INFO] Running com.ridelink.ride_management_service.controller.RideControllerTest
-mvn : Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases 
-of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: 
-https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
-At line:1 char:565
-+ ... pend -Encoding utf8; mvn -B -f "$repo\$svc\pom.xml" test 2>&1 | Out-F ...
-+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (Mockito is curr...ockito.html#0.3:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
-WARNING: A Java agent has been loaded dynamically 
-(C:\Users\hithu\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.11\byte-buddy-agent-1.18.11.jar)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\hithu\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.11\byte-buddy-agent-1.18.11.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
-Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap 
-classpath has been appended
-17:47:39.352 [main] INFO org.hibernate.validator.internal.util.Version -- HV000001: Hibernate Validator 9.1.3.Final
-17:47:42.841 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:42.849 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:42.863 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 11 ms
-17:47:44.421 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:44.422 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:44.422 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
-17:47:44.545 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:44.546 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:44.547 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
-17:47:44.799 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:44.799 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:44.800 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
-17:47:44.908 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:44.908 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:44.909 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
-17:47:45.010 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:45.011 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:45.011 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
-17:47:45.092 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:45.093 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:45.093 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
-17:47:45.161 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:45.162 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:45.162 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
-17:47:45.231 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:45.231 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:45.232 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
-17:47:45.330 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:45.330 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:45.331 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
-17:47:45.389 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:45.389 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:45.390 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
-17:47:45.594 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:45.594 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:45.595 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
-17:47:45.709 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:45.710 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:45.711 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
-17:47:45.801 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:45.802 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:45.804 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 2 ms
-17:47:45.892 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:45.892 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:45.893 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
-17:47:45.979 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:45.980 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:45.980 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
-17:47:46.046 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:46.047 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:46.047 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
-17:47:46.141 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:46.142 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:46.143 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
-17:47:46.202 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:46.203 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:46.203 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
-17:47:46.279 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:46.280 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:46.280 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
-17:47:46.342 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:46.343 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:46.343 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
-17:47:46.413 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-17:47:46.413 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-17:47:46.413 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
-[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.775 s -- in com.ridelink.ride_management_service.controller.RideControllerTest
+15:05:12.960 [main] INFO org.hibernate.validator.internal.util.Version -- HV000001: Hibernate Validator 9.1.3.Final
+15:05:15.322 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:15.322 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:15.332 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 9 ms
+15:05:16.821 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:16.821 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:16.821 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+15:05:16.959 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:16.960 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:16.960 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+15:05:17.200 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:17.201 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:17.202 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+15:05:17.298 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:17.299 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:17.299 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+15:05:17.398 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:17.400 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:17.400 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+15:05:17.496 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:17.497 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:17.497 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+15:05:17.577 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:17.578 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:17.579 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+15:05:17.643 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:17.644 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:17.644 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+15:05:17.714 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:17.715 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:17.715 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+15:05:17.814 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:17.814 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:17.815 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+15:05:17.874 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:17.874 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:17.875 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+15:05:18.057 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:18.059 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:18.059 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+15:05:18.170 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:18.171 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:18.172 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+15:05:18.239 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:18.239 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:18.240 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+15:05:18.321 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:18.321 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:18.321 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+15:05:18.426 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:18.427 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:18.427 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+15:05:18.508 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:18.508 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:18.509 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+15:05:18.599 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:18.599 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:18.600 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+15:05:18.655 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:18.657 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:18.657 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+15:05:18.726 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:18.726 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:18.726 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+15:05:18.785 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:18.786 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:18.786 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+15:05:18.862 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:18.862 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:18.863 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+15:05:18.924 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+15:05:18.924 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+15:05:18.924 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.546 s -- in com.ridelink.ride_management_service.controller.RideControllerTest
 [INFO] Running com.ridelink.ride_management_service.entity.RideTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.230 s -- in com.ridelink.ride_management_service.entity.RideTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.248 s -- in com.ridelink.ride_management_service.entity.RideTest
 [INFO] Running com.ridelink.ride_management_service.RideManagementServiceApplicationTests
-17:47:46.787 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.ridelink.ride_management_service.RideManagementServiceApplicationTests]: RideManagementServiceApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-17:47:47.098 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.ridelink.ride_management_service.RideManagementServiceApplication for test class com.ridelink.ride_management_service.RideManagementServiceApplicationTests
-17:47:47.242 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.ridelink.ride_management_service.RideManagementServiceApplicationTests]: RideManagementServiceApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-17:47:47.247 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.ridelink.ride_management_service.RideManagementServiceApplication for test class com.ridelink.ride_management_service.RideManagementServiceApplicationTests
+15:05:19.313 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.ridelink.ride_management_service.RideManagementServiceApplicationTests]: RideManagementServiceApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+15:05:19.619 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.ridelink.ride_management_service.RideManagementServiceApplication for test class com.ridelink.ride_management_service.RideManagementServiceApplicationTests
+15:05:19.769 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.ridelink.ride_management_service.RideManagementServiceApplicationTests]: RideManagementServiceApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+15:05:19.775 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.ridelink.ride_management_service.RideManagementServiceApplication for test class com.ridelink.ride_management_service.RideManagementServiceApplicationTests
 
   .   ____          _            __ _ _
  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
@@ -338,28 +315,28 @@ classpath has been appended
 
  :: Spring Boot ::                (v4.1.1)
 
-2026-09-29T17:47:48.456+05:30  INFO 17320 --- [ride-management-service] [           main] .r.RideManagementServiceApplicationTests : Starting RideManagementServiceApplicationTests using Java 21.0.12 with PID 17320 (started by hithu in C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\ride-management-service)
-2026-09-29T17:47:48.462+05:30  INFO 17320 --- [ride-management-service] [           main] .r.RideManagementServiceApplicationTests : The following 1 profile is active: "test"
-2026-09-29T17:47:55.362+05:30  INFO 17320 --- [ride-management-service] [           main] .r.RideManagementServiceApplicationTests : Started RideManagementServiceApplicationTests in 7.9 seconds (process running for 18.745)
-2026-09-29T17:47:55.372+05:30  WARN 17320 --- [ride-management-service] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
-2026-09-29T17:47:55.373+05:30  WARN 17320 --- [ride-management-service] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.733 s -- in com.ridelink.ride_management_service.RideManagementServiceApplicationTests
+2026-10-14T15:05:20.986+05:30  INFO 21108 --- [ride-management-service] [           main] .r.RideManagementServiceApplicationTests : Starting RideManagementServiceApplicationTests using Java 21.0.12 with PID 21108 (started by hithu in C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\ride-management-service)
+2026-10-14T15:05:20.991+05:30  INFO 21108 --- [ride-management-service] [           main] .r.RideManagementServiceApplicationTests : The following 1 profile is active: "test"
+2026-10-14T15:05:27.927+05:30  INFO 21108 --- [ride-management-service] [           main] .r.RideManagementServiceApplicationTests : Started RideManagementServiceApplicationTests in 7.941 seconds (process running for 20.189)
+2026-10-14T15:05:27.937+05:30  WARN 21108 --- [ride-management-service] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-10-14T15:05:27.938+05:30  WARN 21108 --- [ride-management-service] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.779 s -- in com.ridelink.ride_management_service.RideManagementServiceApplicationTests
 [INFO] Running com.ridelink.ride_management_service.service.RideLifecycleValidatorTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.ridelink.ride_management_service.service.RideLifecycleValidatorTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in com.ridelink.ride_management_service.service.RideLifecycleValidatorTest
 [INFO] Running com.ridelink.ride_management_service.service.RideServiceTest
-[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.206 s -- in com.ridelink.ride_management_service.service.RideServiceTest
+2026-10-14T15:05:28.188+05:30  WARN 21108 --- [ride-management-service] [           main] c.r.r.service.RideService                : Driver D001 could not be verified with driver-vehicle-service - assignment proceeds (fail-open)
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.283 s -- in com.ridelink.ride_management_service.service.RideServiceTest
 [INFO] 
 [INFO] Results:
 [INFO] 
-[INFO] Tests run: 49, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 58, Failures: 0, Errors: 0, Skipped: 0
 [INFO] 
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  27.179 s
-[INFO] Finished at: 2026-09-29T17:47:55+05:30
+[INFO] Total time:  28.445 s
+[INFO] Finished at: 2026-10-14T15:05:28+05:30
 [INFO] ------------------------------------------------------------------------
------ ride-management-service EXIT=0 -----
 
 ===== driver-vehicle-service : mvn -B test =====
 [INFO] Scanning for projects...
@@ -389,10 +366,10 @@ classpath has been appended
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running com.ridelink.driver_vehicle_service.DriverVehicleServiceApplicationTests
-17:48:07.556 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.ridelink.driver_vehicle_service.DriverVehicleServiceApplicationTests]: DriverVehicleServiceApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-17:48:07.779 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.ridelink.driver_vehicle_service.DriverVehicleServiceApplication for test class com.ridelink.driver_vehicle_service.DriverVehicleServiceApplicationTests
-17:48:07.921 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.ridelink.driver_vehicle_service.DriverVehicleServiceApplicationTests]: DriverVehicleServiceApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-17:48:07.922 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.ridelink.driver_vehicle_service.DriverVehicleServiceApplication for test class com.ridelink.driver_vehicle_service.DriverVehicleServiceApplicationTests
+15:05:40.854 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.ridelink.driver_vehicle_service.DriverVehicleServiceApplicationTests]: DriverVehicleServiceApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+15:05:41.061 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.ridelink.driver_vehicle_service.DriverVehicleServiceApplication for test class com.ridelink.driver_vehicle_service.DriverVehicleServiceApplicationTests
+15:05:41.198 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.ridelink.driver_vehicle_service.DriverVehicleServiceApplicationTests]: DriverVehicleServiceApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+15:05:41.202 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.ridelink.driver_vehicle_service.DriverVehicleServiceApplication for test class com.ridelink.driver_vehicle_service.DriverVehicleServiceApplicationTests
 
   .   ____          _            __ _ _
  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
@@ -403,32 +380,22 @@ classpath has been appended
 
  :: Spring Boot ::                (v4.1.1)
 
-2026-09-29T17:48:08.516+05:30  INFO 22788 --- [driver-vehicle-service] [           main] r.d.DriverVehicleServiceApplicationTests : Starting DriverVehicleServiceApplicationTests using Java 21.0.12 with PID 22788 (started by hithu in C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\driver-vehicle-service)
-2026-09-29T17:48:08.518+05:30  INFO 22788 --- [driver-vehicle-service] [           main] r.d.DriverVehicleServiceApplicationTests : No active profile set, falling back to 1 default profile: "default"
-2026-09-29T17:48:10.681+05:30  INFO 22788 --- [driver-vehicle-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data MongoDB repositories in DEFAULT mode.
-2026-09-29T17:48:10.898+05:30  INFO 22788 --- [driver-vehicle-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 191 ms. Found 1 MongoDB repository interface.
-2026-09-29T17:48:12.717+05:30  INFO 22788 --- [driver-vehicle-service] [           main] org.mongodb.driver.client                : MongoClient with metadata {"driver": {"name": "mongo-java-driver|spring-boot|sync", "version": "5.8.1"}, "os": {"type": "Windows", "name": "Windows 11", "architecture": "amd64", "version": "10.0"}, "platform": "Java/Oracle Corporation/21.0.12+7-LTS-205"} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@2dcd0e41, com.mongodb.Jep395RecordCodecProvider@7272ee51, com.mongodb.KotlinCodecProvider@1b409a79, EnumCodecProvider{}]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[localhost:27017], srvServiceName=mongodb, mode=SINGLE, requiredClusterType=UNKNOWN, requiredReplicaSetName='null', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='30000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverMonitoringMode=AUTO, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='null', compressorList=[], uuidRepresentation=UNSPECIFIED, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null, timeoutMS=null}
-2026-09-29T17:48:12.804+05:30  INFO 22788 --- [driver-vehicle-service] [localhost:27017] org.mongodb.driver.cluster               : Monitor thread successfully connected to server with description ServerDescription{address=localhost:27017, type=STANDALONE, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=28, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=81297600, minRoundTripTimeNanos=0}
-2026-09-29T17:48:17.061+05:30  INFO 22788 --- [driver-vehicle-service] [           main] r.d.DriverVehicleServiceApplicationTests : Started DriverVehicleServiceApplicationTests in 9.03 seconds (process running for 10.864)
-2026-09-29T17:48:17.072+05:30  WARN 22788 --- [driver-vehicle-service] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
-2026-09-29T17:48:17.073+05:30  WARN 22788 --- [driver-vehicle-service] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
-mvn : Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases 
-of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: 
-https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
-At line:1 char:565
-+ ... pend -Encoding utf8; mvn -B -f "$repo\$svc\pom.xml" test 2>&1 | Out-F ...
-+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (Mockito is curr...ockito.html#0.3:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
-WARNING: A Java agent has been loaded dynamically 
-(C:\Users\hithu\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.11\byte-buddy-agent-1.18.11.jar)
+2026-10-14T15:05:41.789+05:30  INFO 22880 --- [driver-vehicle-service] [           main] r.d.DriverVehicleServiceApplicationTests : Starting DriverVehicleServiceApplicationTests using Java 21.0.12 with PID 22880 (started by hithu in C:\Users\hithu\OneDrive\Desktop\AD-ridelink\RideLink-Backend\driver-vehicle-service)
+2026-10-14T15:05:41.791+05:30  INFO 22880 --- [driver-vehicle-service] [           main] r.d.DriverVehicleServiceApplicationTests : No active profile set, falling back to 1 default profile: "default"
+2026-10-14T15:05:43.949+05:30  INFO 22880 --- [driver-vehicle-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data MongoDB repositories in DEFAULT mode.
+2026-10-14T15:05:44.168+05:30  INFO 22880 --- [driver-vehicle-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 189 ms. Found 1 MongoDB repository interface.
+2026-10-14T15:05:46.058+05:30  INFO 22880 --- [driver-vehicle-service] [           main] org.mongodb.driver.client                : MongoClient with metadata {"driver": {"name": "mongo-java-driver|spring-boot|sync", "version": "5.8.1"}, "os": {"type": "Windows", "name": "Windows 11", "architecture": "amd64", "version": "10.0"}, "platform": "Java/Oracle Corporation/21.0.12+7-LTS-205"} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@3a0896b3, com.mongodb.Jep395RecordCodecProvider@50a7c72b, com.mongodb.KotlinCodecProvider@54c11750, EnumCodecProvider{}]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[localhost:27017], srvServiceName=mongodb, mode=SINGLE, requiredClusterType=UNKNOWN, requiredReplicaSetName='null', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='30000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverMonitoringMode=AUTO, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='null', compressorList=[], uuidRepresentation=UNSPECIFIED, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null, timeoutMS=null}
+2026-10-14T15:05:46.137+05:30  INFO 22880 --- [driver-vehicle-service] [localhost:27017] org.mongodb.driver.cluster               : Monitor thread successfully connected to server with description ServerDescription{address=localhost:27017, type=STANDALONE, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=28, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=76407200, minRoundTripTimeNanos=0}
+2026-10-14T15:05:50.333+05:30  INFO 22880 --- [driver-vehicle-service] [           main] r.d.DriverVehicleServiceApplicationTests : Started DriverVehicleServiceApplicationTests in 8.989 seconds (process running for 10.856)
+2026-10-14T15:05:50.345+05:30  WARN 22880 --- [driver-vehicle-service] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-10-14T15:05:50.346+05:30  WARN 22880 --- [driver-vehicle-service] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\hithu\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.11\byte-buddy-agent-1.18.11.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
-Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap 
-classpath has been appended
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.86 s -- in com.ridelink.driver_vehicle_service.DriverVehicleServiceApplicationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.83 s -- in com.ridelink.driver_vehicle_service.DriverVehicleServiceApplicationTests
 [INFO] Running com.ridelink.driver_vehicle_service.service.DriverServiceImplTest
 [INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.201 s -- in com.ridelink.driver_vehicle_service.service.DriverServiceImplTest
 [INFO] 
@@ -439,9 +406,8 @@ classpath has been appended
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  21.842 s
-[INFO] Finished at: 2026-09-29T17:48:20+05:30
+[INFO] Total time:  21.475 s
+[INFO] Finished at: 2026-10-14T15:05:53+05:30
 [INFO] ------------------------------------------------------------------------
------ driver-vehicle-service EXIT=0 -----
 
 RESULTS: account-service EXIT=0 | fare-payment-service EXIT=0 | ride-management-service EXIT=0 | driver-vehicle-service EXIT=0

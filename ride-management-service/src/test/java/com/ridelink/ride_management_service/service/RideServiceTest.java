@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
@@ -12,6 +14,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
+import com.ridelink.ride_management_service.client.DriverVehicleClient;
+import com.ridelink.ride_management_service.client.DriverVehicleClient.DriverLookup;
 import com.ridelink.ride_management_service.dto.AssignDriverRequest;
 import com.ridelink.ride_management_service.dto.CancelRideRequest;
 import com.ridelink.ride_management_service.dto.CompleteRideRequest;
@@ -22,6 +26,8 @@ import com.ridelink.ride_management_service.dto.RideResponse;
 import com.ridelink.ride_management_service.entity.Ride;
 import com.ridelink.ride_management_service.entity.RideLocation;
 import com.ridelink.ride_management_service.entity.RideStatus;
+import com.ridelink.ride_management_service.exception.DriverNotFoundException;
+import com.ridelink.ride_management_service.exception.DriverUnavailableException;
 import com.ridelink.ride_management_service.exception.InvalidRideStateException;
 import com.ridelink.ride_management_service.exception.RideNotFoundException;
 import com.ridelink.ride_management_service.repository.RideRepository;
@@ -33,12 +39,17 @@ class RideServiceTest {
 
 	private RideRepository rideRepository;
 
+	private DriverVehicleClient driverVehicleClient;
+
 	private RideService rideService;
 
 	@BeforeEach
 	void setUp() {
 		rideRepository = mock(RideRepository.class);
-		rideService = new RideService(rideRepository);
+		driverVehicleClient = mock(DriverVehicleClient.class);
+		// happy-path default: the driver service confirms the driver is ONLINE
+		when(driverVehicleClient.lookupAvailability(any())).thenReturn(DriverLookup.ONLINE);
+		rideService = new RideService(rideRepository, driverVehicleClient);
 	}
 
 	@Test
@@ -165,6 +176,53 @@ class RideServiceTest {
 		Ride savedRide = capturedSavedRide();
 		assertThat(savedRide.getDriverId()).isEqualTo("D001");
 		assertThat(savedRide.getAssignedAt()).isNotNull();
+		// inter-service interaction: the driver service was consulted first
+		verify(driverVehicleClient).lookupAvailability("D001");
+	}
+
+	@Test
+	void rejectsAssignmentWhenDriverIsOffline() {
+		when(rideRepository.findById("ride-1"))
+			.thenReturn(Optional.of(sampleRide("ride-1", "P001", null, RideStatus.REQUESTED)));
+		when(driverVehicleClient.lookupAvailability("D001")).thenReturn(DriverLookup.OFFLINE);
+
+		assertThatThrownBy(() -> rideService.assignDriver("ride-1", new AssignDriverRequest("D001")))
+			.isInstanceOf(DriverUnavailableException.class)
+			.hasMessageContaining("OFFLINE");
+		verify(rideRepository, never()).save(any(Ride.class));
+	}
+
+	@Test
+	void rejectsAssignmentWhenDriverDoesNotExist() {
+		when(rideRepository.findById("ride-1"))
+			.thenReturn(Optional.of(sampleRide("ride-1", "P001", null, RideStatus.REQUESTED)));
+		when(driverVehicleClient.lookupAvailability("D999")).thenReturn(DriverLookup.NOT_FOUND);
+
+		assertThatThrownBy(() -> rideService.assignDriver("ride-1", new AssignDriverRequest("D999")))
+			.isInstanceOf(DriverNotFoundException.class)
+			.hasMessageContaining("D999");
+		verify(rideRepository, never()).save(any(Ride.class));
+	}
+
+	@Test
+	void assignsDriverWhenDriverServiceIsUnreachable() {
+		when(rideRepository.findById("ride-1"))
+			.thenReturn(Optional.of(sampleRide("ride-1", "P001", null, RideStatus.REQUESTED)));
+		when(rideRepository.save(any(Ride.class))).thenAnswer(invocation -> invocation.getArgument(0));
+		when(driverVehicleClient.lookupAvailability("D001")).thenReturn(DriverLookup.UNKNOWN);
+
+		RideResponse response = rideService.assignDriver("ride-1", new AssignDriverRequest("D001"));
+
+		assertThat(response.status()).isEqualTo(RideStatus.ASSIGNED);
+		assertThat(response.driverId()).isEqualTo("D001");
+	}
+
+	@Test
+	void doesNotQueryDriverServiceWhenDriverIdIsBlank() {
+		assertThatThrownBy(() -> rideService.assignDriver("ride-1", new AssignDriverRequest(" ")))
+			.isInstanceOf(IllegalArgumentException.class)
+			.hasMessageContaining("driverId");
+		verifyNoInteractions(driverVehicleClient);
 	}
 
 	@Test

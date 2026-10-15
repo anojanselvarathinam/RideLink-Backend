@@ -25,6 +25,16 @@ public class RideApiExceptionHandler {
 		return buildError(HttpStatus.CONFLICT, "INVALID_RIDE_STATE", exception.getMessage(), request);
 	}
 
+	@ExceptionHandler(DriverNotFoundException.class)
+	public ResponseEntity<ApiError> handleDriverNotFound(DriverNotFoundException exception, HttpServletRequest request) {
+		return buildError(HttpStatus.NOT_FOUND, "DRIVER_NOT_FOUND", exception.getMessage(), request);
+	}
+
+	@ExceptionHandler(DriverUnavailableException.class)
+	public ResponseEntity<ApiError> handleDriverUnavailable(DriverUnavailableException exception, HttpServletRequest request) {
+		return buildError(HttpStatus.CONFLICT, "DRIVER_NOT_AVAILABLE", exception.getMessage(), request);
+	}
+
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException exception, HttpServletRequest request) {
 		String message = exception.getBindingResult()

@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "e2309a72-6a75-4116-8e65-df253bfc7d9a",
     "name": "RideLink",
-    "description": "Ride Management Service evidence collection.\n\nSetup:\n1. Start MongoDB.\n2. Start ride-management-service.\n3. Import this collection and the RideLink Local environment.\n4. Select the environment.\n5. Run the Ride Management / Happy Path folder in order.\n\nBase URL: {{rideBaseUrl}}\nLocal default: http://localhost:8082\n\nNo secrets are required or stored in this collection.",
+    "description": "Ride Management Service demo collection. Import the local environment and supply passengerToken, adminToken, driverToken and passengerId. Start-VivaDemo.ps1 generates a private environment under ride-management-service/target/viva. Run Happy Path in order. Pre-request setup creates separate rides for cancellation/negative cases and uses the required role for each action. Tokens are never included in this tracked collection.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -54,7 +54,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"passengerId\": \"P001\",\n  \"pickup\": {\n    \"placeName\": \"Colombo Fort\",\n    \"latitude\": 6.9344,\n    \"longitude\": 79.8428\n  },\n  \"destination\": {\n    \"placeName\": \"Bambalapitiya\",\n    \"latitude\": 6.8936,\n    \"longitude\": 79.8563\n  }\n}"
+                  "raw": "{\n  \"passengerId\": \"{{passengerId}}\",\n  \"pickup\": {\n    \"placeName\": \"Colombo Fort\",\n    \"latitude\": 6.9344,\n    \"longitude\": 79.8428\n  },\n  \"destination\": {\n    \"placeName\": \"Bambalapitiya\",\n    \"latitude\": 6.8936,\n    \"longitude\": 79.8563\n  }\n}"
                 },
                 "url": {
                   "raw": "{{rideBaseUrl}}/api/rides",
@@ -64,6 +64,16 @@
                   "path": [
                     "api",
                     "rides"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
                   ]
                 }
               }
@@ -102,6 +112,16 @@
                     "rides",
                     "{{rideId}}"
                   ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
                 }
               }
             },
@@ -135,6 +155,16 @@
                   "path": [
                     "api",
                     "rides"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
                   ]
                 }
               }
@@ -187,6 +217,16 @@
                     "{{rideId}}",
                     "assign-driver"
                   ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{adminToken}}",
+                      "type": "string"
+                    }
+                  ]
                 }
               }
             },
@@ -223,6 +263,16 @@
                     "{{rideId}}",
                     "accept"
                   ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
+                  ]
                 }
               }
             },
@@ -258,6 +308,16 @@
                     "rides",
                     "{{rideId}}",
                     "start"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
                   ]
                 }
               }
@@ -310,6 +370,16 @@
                     "{{rideId}}",
                     "complete"
                   ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
+                  ]
                 }
               }
             },
@@ -354,6 +424,16 @@
                     "rides",
                     "{{rideId}}"
                   ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
                 }
               }
             },
@@ -369,17 +449,18 @@
                       "pm.sendRequest({",
                       "  url: `${baseUrl}/api/rides`,",
                       "  method: \"POST\",",
-                      "  header: { \"Content-Type\": \"application/json\" },",
+                      "  header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"passengerToken\") },",
                       "  body: {",
                       "    mode: \"raw\",",
                       "    raw: JSON.stringify({",
-                      "      passengerId: \"P-CANCEL\",",
+                      "      passengerId: pm.environment.get(\"passengerId\"),",
                       "      pickup: { placeName: \"Colombo Fort\", latitude: 6.9344, longitude: 79.8428 },",
                       "      destination: { placeName: \"Bambalapitiya\", latitude: 6.8936, longitude: 79.8563 }",
                       "    })",
                       "  }",
                       "}, function (err, res) {",
                       "  if (err) { throw err; }",
+                      "  if (res.code !== 201) { throw new Error(\"Setup create failed: HTTP \" + res.code); }",
                       "  pm.environment.set(\"rideId\", res.json().id);",
                       "});"
                     ],
@@ -424,6 +505,16 @@
                     "rides",
                     "{{rideId}}",
                     "cancel"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
                   ]
                 }
               }
@@ -474,6 +565,16 @@
                     "api",
                     "rides"
                   ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
                 }
               }
             },
@@ -489,17 +590,18 @@
                       "pm.sendRequest({",
                       "  url: `${baseUrl}/api/rides`,",
                       "  method: \"POST\",",
-                      "  header: { \"Content-Type\": \"application/json\" },",
+                      "  header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"passengerToken\") },",
                       "  body: {",
                       "    mode: \"raw\",",
                       "    raw: JSON.stringify({",
-                      "      passengerId: \"P-NEG-START\",",
+                      "      passengerId: pm.environment.get(\"passengerId\"),",
                       "      pickup: { placeName: \"Colombo Fort\", latitude: 6.9344, longitude: 79.8428 },",
                       "      destination: { placeName: \"Bambalapitiya\", latitude: 6.8936, longitude: 79.8563 }",
                       "    })",
                       "  }",
                       "}, function (err, res) {",
                       "  if (err) { throw err; }",
+                      "  if (res.code !== 201) { throw new Error(\"Setup create failed: HTTP \" + res.code); }",
                       "  pm.environment.set(\"rideId\", res.json().id);",
                       "});"
                     ],
@@ -536,6 +638,16 @@
                     "{{rideId}}",
                     "start"
                   ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{driverToken}}",
+                      "type": "string"
+                    }
+                  ]
                 }
               }
             },
@@ -571,6 +683,16 @@
                     "rides",
                     "missing-ride-id"
                   ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
+                  ]
                 }
               }
             },
@@ -587,39 +709,45 @@
                       "pm.sendRequest({",
                       "  url: `${baseUrl}/api/rides`,",
                       "  method: \"POST\",",
-                      "  header: { \"Content-Type\": \"application/json\" },",
+                      "  header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"passengerToken\") },",
                       "  body: {",
                       "    mode: \"raw\",",
                       "    raw: JSON.stringify({",
-                      "      passengerId: \"P-NEG-CANCEL\",",
+                      "      passengerId: pm.environment.get(\"passengerId\"),",
                       "      pickup: { placeName: \"Colombo Fort\", latitude: 6.9344, longitude: 79.8428 },",
                       "      destination: { placeName: \"Bambalapitiya\", latitude: 6.8936, longitude: 79.8563 }",
                       "    })",
                       "  }",
                       "}, function (createErr, createRes) {",
                       "  if (createErr) { throw createErr; }",
+                      "  if (createRes.code !== 201) { throw new Error(\"Setup create failed: HTTP \" + createRes.code); }",
                       "  const rideId = createRes.json().id;",
                       "  pm.environment.set(\"rideId\", rideId);",
                       "",
                       "  pm.sendRequest({",
                       "    url: `${baseUrl}/api/rides/${rideId}/assign-driver`,",
                       "    method: \"PATCH\",",
-                      "    header: { \"Content-Type\": \"application/json\" },",
+                      "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\") },",
                       "    body: { mode: \"raw\", raw: JSON.stringify({ driverId }) }",
-                      "  }, function (assignErr) {",
+                      "  }, function (assignErr, assignRes) {",
                       "    if (assignErr) { throw assignErr; }",
+                      "    if (assignRes.code !== 200) { throw new Error(\"Setup assign failed: HTTP \" + assignRes.code); }",
                       "",
                       "    pm.sendRequest({",
                       "      url: `${baseUrl}/api/rides/${rideId}/accept`,",
-                      "      method: \"PATCH\"",
-                      "    }, function (acceptErr) {",
+                      "      method: \"PATCH\",",
+                      "      header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"driverToken\") }",
+                      "    }, function (acceptErr, acceptRes) {",
                       "      if (acceptErr) { throw acceptErr; }",
+                      "      if (acceptRes.code !== 200) { throw new Error(\"Setup accept failed: HTTP \" + acceptRes.code); }",
                       "",
                       "      pm.sendRequest({",
                       "        url: `${baseUrl}/api/rides/${rideId}/start`,",
-                      "        method: \"PATCH\"",
-                      "      }, function (startErr) {",
+                      "        method: \"PATCH\",",
+                      "        header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"driverToken\") }",
+                      "      }, function (startErr, startRes) {",
                       "        if (startErr) { throw startErr; }",
+                      "        if (startRes.code !== 200) { throw new Error(\"Setup start failed: HTTP \" + startRes.code); }",
                       "      });",
                       "    });",
                       "  });",
@@ -666,6 +794,16 @@
                     "rides",
                     "{{rideId}}",
                     "cancel"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{passengerToken}}",
+                      "type": "string"
+                    }
                   ]
                 }
               }

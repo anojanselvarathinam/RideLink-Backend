@@ -95,6 +95,16 @@ class RideSecurityIntegrationTest {
 	}
 
 	@Test
+	void passengerTokenWithoutAccountIdReturnsForbidden() throws Exception {
+		mockMvc.perform(post("/api/rides")
+				.header(HttpHeaders.AUTHORIZATION, bearer("PASSENGER", null))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(createRideJson("P001")))
+			.andExpect(status().isForbidden())
+			.andExpect(jsonPath("$.error").value("FORBIDDEN"));
+	}
+
+	@Test
 	void driverCreatingRideReturnsForbidden() throws Exception {
 		mockMvc.perform(post("/api/rides")
 				.header(HttpHeaders.AUTHORIZATION, bearer("DRIVER", "A001"))
@@ -259,7 +269,7 @@ class RideSecurityIntegrationTest {
 		SignedJWT signedJwt = new SignedJWT(
 			new JWSHeader(JWSAlgorithm.HS256),
 			new JWTClaimsSet.Builder()
-				.subject(accountId.toLowerCase() + "@example.test")
+				.subject((accountId == null ? "missing" : accountId.toLowerCase()) + "@example.test")
 				.claim("accountId", accountId)
 				.claim("role", role)
 				.expirationTime(Date.from(Instant.now().plusSeconds(300)))

@@ -28,10 +28,12 @@ ridelink_ride_db
 MongoDB connection property:
 
 ```properties
-spring.data.mongodb.uri=${RIDE_MANAGEMENT_MONGODB_URI:mongodb://localhost:27017/ridelink_ride_db}
+spring.mongodb.uri=${RIDE_MANAGEMENT_MONGODB_URI:mongodb://localhost:27017/ridelink_ride_db}
 ```
 
 Set `RIDE_MANAGEMENT_MONGODB_URI` to override the local MongoDB URI.
+
+Spring Boot 4 uses `spring.mongodb.uri`. The old `spring.data.mongodb.uri` is not the supported connection property for this version.
 
 ## Prerequisites
 
@@ -43,18 +45,24 @@ Set `RIDE_MANAGEMENT_MONGODB_URI` to override the local MongoDB URI.
 From this directory on Windows:
 
 ```powershell
-.\mvnw.cmd spring-boot:run
+.\scripts\Start-VivaDemo.ps1
 ```
+
+The local demo launcher generates a fresh random signing key in process memory, creates three demo identities, and binds the service to `127.0.0.1:8082`. MongoDB must already be running. It does not create sample rides or change existing records. It uses offline Maven and does not install dependencies. This is a local demonstration identity setup, not an Account Service login implementation.
+
+The generated private Postman environment is `target/viva/RideLink.viva.postman_environment.json` (Git-ignored). Tokens expire after 8 hours; restart the demo and reimport the environment for the next day's viva. Never commit or share this file. For normal integrated startup, supply a Base64 `RIDELINK_JWT_SECRET` decoding to at least 32 bytes and use `./mvnw.cmd spring-boot:run`.
+
+See [VIVA_DEMO.md](VIVA_DEMO.md) for the Tanglish demo sequence and clipboard commands.
 
 ## Run Tests
 
 From this directory on Windows:
 
 ```powershell
-.\mvnw.cmd test
+.\mvnw.cmd -o test
 ```
 
-The current test suite has 49 tests covering domain lifecycle rules, service logic, controller APIs, validation, negative scenarios, Fare & Payment compatibility, and Mongo-independent Spring context loading.
+The test suite covers domain lifecycle rules, service logic, controller APIs, validation, negative scenarios, JWT roles and passenger ownership, Fare & Payment compatibility, and Mongo-independent Spring context loading. See the current Maven summary for the exact test count. Repository mocks and the test profile mean these tests do not verify real MongoDB persistence.
 
 ## API Documentation
 
@@ -74,6 +82,8 @@ Postman collection and local environment:
 - `../postman/RideLink.local.postman_environment.json`
 
 The collection includes a Ride Management happy path, negative scenarios, and Fare & Payment compatibility checks.
+
+For the local demo, import the generated private environment instead of the blank tracked environment. The tracked environment contains empty `passengerToken`, `adminToken`, and `driverToken` placeholders. Both normal requests and pre-request setup calls use the appropriate role token. `passengerId` must match the passenger JWT's `accountId`.
 
 ## Ride Lifecycle
 
@@ -122,6 +132,8 @@ For completed rides, `distanceKm` maps from the stored `actualDistance`.
 The service returns structured error responses for common API failures:
 
 - `400` validation or malformed request errors
+- `401` missing or invalid JWT
+- `403` incorrect role, passenger ownership violation, or missing account identity for a passenger action
 - `404` ride not found
 - `409` invalid lifecycle transition
 
@@ -129,9 +141,18 @@ Validation covers required passenger ID, pickup and destination details, driver 
 
 ## Security Status
 
-Current Ride Management APIs use a temporary permit-all security configuration because the Account Service JWT contract is not finalized.
+Ride APIs require an HS256 bearer JWT. `RIDELINK_JWT_SECRET` must be Base64 and decode to at least 32 bytes. The JWT `role` claim is converted to a Spring role; `accountId` identifies the passenger for create/cancel ownership checks.
 
-Before final integrated submission, this should be replaced with JWT authentication and role-based authorization once the Account Service contract is available.
+| Operation | Permission |
+| --- | --- |
+| Create | PASSENGER, body passengerId must equal JWT accountId |
+| Read/list, including Fare compatibility | Authenticated JWT |
+| Assign driver | ADMIN |
+| Accept/start/complete | DRIVER |
+| Cancel | PASSENGER owning the ride, or ADMIN |
+| Swagger/OpenAPI | Public |
+
+Assigned-driver ownership and read ownership scoping are not implemented. The local demo tokens do not prove Account Service integration. No login endpoint is added to Ride Management.
 
 ## Integration Dependencies
 
@@ -159,5 +180,7 @@ This returns the ride projection needed for fare finalization. The response maps
 ## Known Limitations
 
 - Driver availability and eligibility are not validated until the Driver & Vehicle Service contract is available.
-- Authentication and role-based authorization are pending the Account Service JWT contract.
+- Assigned-driver ownership is pending a trusted Account-to-Driver identity mapping; a DRIVER role alone currently permits lifecycle actions on another driver's ride.
+- Read/list endpoints require authentication but do not restrict results to the caller's rides.
+- Real Account token issuance, Driver Service calls, and Fare Service calls remain integration work.
 - Fare calculation and payment processing are owned by Fare & Payment Service; Ride Management only exposes ride distance/status data for compatibility.

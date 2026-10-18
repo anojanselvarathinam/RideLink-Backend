@@ -2,6 +2,7 @@ package com.ridelink.ride_management_service.security;
 
 import java.util.Optional;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -14,7 +15,7 @@ public class AuthenticatedRideUser {
 		return jwt()
 			.map(jwt -> jwt.getClaimAsString("accountId"))
 			.filter(value -> !value.isBlank())
-			.orElseThrow(() -> new IllegalStateException("Authenticated JWT is missing accountId"));
+			.orElseThrow(() -> new AccessDeniedException("Authenticated JWT is missing accountId"));
 	}
 
 	public boolean hasRole(String role) {
